@@ -1,0 +1,206 @@
+{
+  "allowed_commands": [
+    "npm run dev",
+    "npm run build",
+    "git status"
+  ],
+  "allowed_search_folders": [
+    "~",
+    "~/Documents",
+    "~/Desktop",
+    "~/Downloads"
+  ],
+  "apps": {
+    "brave": {
+      "aliases": [
+        "brave",
+        "ব্রেভ"
+      ],
+      "command": "brave",
+      "label": "Brave",
+      "process": "brave.exe"
+    },
+    "calculator": {
+      "aliases": [
+        "calculator",
+        "calc",
+        "ক্যালকুলেটর"
+      ],
+      "command": "calc",
+      "label": "Calculator",
+      "process": "CalculatorApp.exe"
+    },
+    "chrome": {
+      "aliases": [
+        "chrome",
+        "google chrome",
+        "ক্রোম"
+      ],
+      "command": "chrome",
+      "label": "Chrome",
+      "process": "chrome.exe"
+    },
+    "explorer": {
+      "aliases": [
+        "explorer",
+        "file explorer",
+        "ফাইল এক্সপ্লোরার"
+      ],
+      "command": "explorer",
+      "label": "File Explorer",
+      "process": "explorer.exe"
+    },
+    "notepad": {
+      "aliases": [
+        "notepad",
+        "নোটপ্যাড"
+      ],
+      "command": "notepad",
+      "label": "Notepad",
+      "process": "notepad.exe"
+    },
+    "obs": {
+      "aliases": [
+        "obs",
+        "obs studio",
+        "ওবিএস"
+      ],
+      "command": "obs64",
+      "label": "OBS",
+      "process": "obs64.exe"
+    },
+    "settings": {
+      "aliases": [
+        "settings",
+        "সেটিংস"
+      ],
+      "command": "ms-settings:",
+      "label": "Settings",
+      "process": "SystemSettings.exe"
+    },
+    "terminal": {
+      "aliases": [
+        "terminal",
+        "cmd",
+        "command prompt",
+        "টার্মিনাল"
+      ],
+      "command": "cmd",
+      "label": "Terminal",
+      "process": "cmd.exe"
+    },
+    "vscode": {
+      "aliases": [
+        "vs code",
+        "vscode",
+        "visual studio code",
+        "ভিএস কোড"
+      ],
+      "command": "code",
+      "label": "VS Code",
+      "process": "Code.exe"
+    },
+    "whatsapp": {
+      "aliases": [
+        "whatsapp",
+        "হোয়াটসঅ্যাপ",
+        "ওয়াটসঅ্যাপ"
+      ],
+      "command": "whatsapp:",
+      "label": "WhatsApp",
+      "process": "WhatsApp.exe"
+    }
+  },
+  "port": 8765,
+  "project_folders": [
+    "G:\\PH\\Test\\your-project-here"
+  ],
+  "websites": {
+    "erailway": {
+      "aliases": [
+        "e-railway",
+        "e railway",
+        "erailway",
+        "ই-রেলওয়ে"
+      ],
+      "label": "E-Railway",
+      "url": "https://e-railway.vercel.app"
+    },
+    "github": {
+      "aliases": [
+        "github",
+        "গিটহাব"
+      ],
+      "label": "GitHub",
+      "url": "https://github.com"
+    },
+    "google": {
+      "aliases": [
+        "google",
+        "গুগল"
+      ],
+      "label": "Google",
+      "url": "https://www.google.com"
+    },
+    "nbox": {
+      "aliases": [
+        "nbox tv",
+        "nbox",
+        "এনবক্স টিভি"
+      ],
+      "label": "NBox TV",
+      "url": "https://nbox-tv.vercel.app"
+    },
+    "niconhub": {
+      "aliases": [
+        "niconhub",
+        "n icon hub",
+        "এনআইকনহাব"
+      ],
+      "label": "NIconHub",
+      "url": "https://niconhub.vercel.app"
+    },
+    "rpl": {
+      "aliases": [
+        "rpl",
+        "আরপিএল"
+      ],
+      "label": "RPL",
+      "url": "https://ruet-premier-league.vercel.app"
+    },
+    "vercel": {
+      "aliases": [
+        "vercel",
+        "ভার্সেল"
+      ],
+      "label": "Vercel",
+      "url": "https://vercel.com"
+    },
+    "youtube": {
+      "aliases": [
+        "youtube",
+        "ইউটিউব"
+      ],
+      "label": "YouTube",
+      "url": "https://www.youtube.com"
+    }
+  },
+  "voice": {
+    "model": "base",
+    "language": "auto",
+    "beam_size": 3,
+    "max_audio_mb": 10
+  },
+  "tts": {
+    "mode": "sapi",
+    "voice": "",
+    "rate": 0,
+    "speak_typed_commands": false
+  },
+  "lan": {
+    "enabled": false,
+    "pin": "CHANGE-ME",
+    "cert_file": "certs/jarvis.pem",
+    "key_file": "certs/jarvis-key.pem"
+  }
+}

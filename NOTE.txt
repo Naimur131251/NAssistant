@@ -1,0 +1,187 @@
+Jarvis Phase 2 — Phone দিয়ে voice command
+==========================================
+
+Phase 2-তে নতুন যা এলো:
+- Phone-এর mic button চেপে কথা বললেই Jarvis শুনবে, বুঝবে, কাজ করবে
+- কথা বোঝা (speech-to-text) তোমার PC-তেই হবে — faster-whisper, CPU দিয়ে
+- Jarvis-এর উত্তর PC-র speaker-এ মুখে বলবে (Windows-এর নিজের voice)
+- Type করে command আগের মতোই চলবে
+- [green] লেখাটা আর আলাদা লাইনে আসবে না
+
+সবকিছু আগের মতোই: free, তোমার PC-র ভেতরে, কোনো data বাইরে যাবে না।
+শুধু একবারের download আছে (নিচে বলা আছে), তারপর পুরোপুরি offline।
+
+
+আগের Phase 1 থেকে update করতে হলে
+-----------------------------------
+তোমার চালু jarvis folder-এ শুধু এই file-গুলো replace করো:
+  jarvis.py, core.py, ui.html, NOTE.txt, README.md
+আর এই নতুন file-গুলো যোগ করো:
+  voice.py, requirements.txt
+তোমার config.json আর data folder যেমন আছে তেমনই রাখো — নতুন
+setting-গুলো code নিজে default ধরে নেবে, config বদলাতে হবে না
+(শুধু phone mode চালু করার সময় PIN বসাতে হবে, নিচে ধাপ ৪)।
+
+একদম নতুন করে বসালে: zip extract করে jarvis folder-টা যেখানে
+খুশি রাখো, তারপর নিচের ধাপগুলো।
+
+
+ধাপ ১ — Voice শোনার software install (একবার)
+----------------------------------------------
+jarvis folder-এ terminal খুলে চালাও:
+
+  pip install -r requirements.txt
+
+(pip না চললে:  py -m pip install -r requirements.txt)
+
+এটা faster-whisper নামাবে। প্রথম voice command-এর সময় model-ও
+download হবে একবার:
+  base model  = প্রায় 150 MB (default, তোমার i5-4570-তে এটাই ঠিক)
+  small model = প্রায় 500 MB (বাংলা ভালো বুঝবে, কিন্তু ধীর)
+এই download-গুলোই একমাত্র internet ব্যবহার। এরপর internet
+বন্ধ থাকলেও voice চলবে। চাইলে পরে HF_HUB_OFFLINE=1 বসিয়ে
+নিজেই প্রমাণ করে দেখতে পারো যে আর কোনো network লাগে না।
+
+RAM/CPU হিসাব: base model RAM নেবে প্রায় 1 GB-এর কম, কথা বুঝতে
+কয়েক সেকেন্ড লাগতে পারে (processor দিয়ে হচ্ছে বলে)। Command
+চালানো আগের মতোই সঙ্গে সঙ্গে হবে।
+
+
+ধাপ ২ — PC-তে Jarvis চালু করে voice test
+------------------------------------------
+  python jarvis.py
+
+Browser-এ Jarvis খুলবে। আগে typed command-এ লেখো:
+
+  voice test
+
+PC speaker-এ Jarvis-এর voice শোনা যাওয়ার কথা।
+
+সৎ কথা: Windows-এ বাংলা voice install না থাকলে English voice
+বাংলা লেখা বাদ দিয়ে যেতে পারে বা ভুল উচ্চারণ করতে পারে। কোন
+voice install আছে দেখতে PowerShell-এ চালাও:
+
+  Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name + " | " + $_.VoiceInfo.Culture }
+
+ওই list-টা আমাকে পাঠালে আমি বলে দেবো config-এ কোন voice বসাবে।
+Voice একদম বন্ধ রাখতে চাইলে config.json-এ tts-এর mode "off" করো,
+উত্তর শুধু লেখা হিসেবে আসবে।
+
+
+ধাপ ৩ — Phone-এর mic-এর জন্য HTTPS certificate (একবার)
+---------------------------------------------------------
+Phone-এর browser নিরাপত্তার জন্য শুধু HTTPS page-এ mic দেয়।
+তাই PC-তেই নিজের certificate বানাতে হবে (mkcert দিয়ে, free):
+
+১) PC-তে terminal-এ চালাও:
+     winget install FiloSottile.mkcert
+   তারপর নতুন terminal খুলে:
+     mkcert -install
+
+২) PC-র LAN IP বের করো:
+     ipconfig
+   "IPv4 Address" লেখা নম্বরটা নাও, যেমন 192.168.1.105
+
+৩) jarvis folder-এর ভেতরে certs নামে folder বানিয়ে, ওই IP দিয়ে
+   certificate বানাও (নিজের IP বসাও):
+     mkdir certs
+     mkcert -cert-file certs\jarvis.pem -key-file certs\jarvis-key.pem 192.168.1.105 localhost 127.0.0.1
+
+৪) mkcert-এর root certificate phone-এ install করো, যাতে phone
+   তোমার PC-র certificate বিশ্বাস করে। File-টা কোথায় আছে দেখতে:
+     mkcert -CAROOT
+   ওই folder-এর rootCA.pem file-টা phone-এ পাঠাও (USB বা নিজেকে
+   WhatsApp করে), তারপর:
+   - Android: Settings → Security → Encryption & credentials →
+     Install a certificate → CA certificate → rootCA.pem বেছে নাও
+     (নাম চাইলে Jarvis লেখো)
+   - iPhone: file-টা খুলে profile install করো, তারপর Settings →
+     General → About → Certificate Trust Settings-এ গিয়ে চালু করো
+
+সাবধান: rootCA-key.pem file-টা কখনো কারো সঙ্গে share করবে না,
+কোথাও upload করবে না। ওটা শুধু তোমার PC-তেই থাকবে।
+
+
+ধাপ ৪ — Phone mode চালু করা (config)
+-------------------------------------
+config.json খুলে শেষে এই অংশটা যোগ করো (আগে থেকে থাকলে
+শুধু মানগুলো বদলাও)। PIN-এ নিজের পছন্দের নম্বর বসাও:
+
+  "lan": {
+    "enabled": true,
+    "pin": "তোমার-PIN",
+    "cert_file": "certs/jarvis.pem",
+    "key_file": "certs/jarvis-key.pem"
+  }
+
+PIN না বসালে বা 1234 রাখলে Jarvis phone mode চালুই করবে না —
+এটা ইচ্ছা করেই, যাতে PIN ছাড়া WiFi-তে খুলে না যায়।
+
+তারপর আবার চালাও:
+  python jarvis.py
+
+Terminal-এ phone-এর address দেখাবে, যেমন:
+  Phone থেকে (একই WiFi): https://192.168.1.105:8765 — PIN লাগবে
+
+
+ধাপ ৫ — Phone থেকে প্রথম voice test
+------------------------------------
+১) Phone আর PC একই WiFi-তে রাখো
+২) Phone-এর browser-এ ওই address খোলো: https://192.168.1.105:8765
+৩) PIN দাও (একবার দিলে phone মনে রাখবে)
+৪) বড় mic button চাপো, browser mic-এর অনুমতি চাইলে Allow করো
+৫) কথা বলো, শেষ হলে আবার mic button চাপো
+
+এই order-এ test করো:
+  "somoy koto"
+  "chrome kholo"
+  "volume baraw"
+  "note rakho kalke deploy korte hobe"
+  "note dekhao"
+  "stop"  তারপর  "resume"
+
+তুমি যা বললে তা লেখা হিসেবে screen-এ দেখাবে, Jarvis উত্তর
+দেবে লেখায় + PC speaker-এ মুখে।
+
+মনে রেখো: HTTPS ঠিক হওয়ার আগেও phone থেকে type করে command
+দেওয়া যাবে, শুধু mic-এর জন্যই HTTPS লাগে।
+
+
+সমস্যা হলে
+----------
+- Mic button চাপলে কিছু হয় না / mic বন্ধ: page-টা HTTPS কিনা
+  দেখো, rootCA.pem phone-এ install + trust হয়েছে কিনা দেখো,
+  browser-এ mic Allow করা আছে কিনা দেখো।
+- PIN ভুল বলছে: config.json-এর lan.pin আর phone-এ দেওয়া PIN
+  মিলিয়ে দেখো। ৫ বার ভুল হলে ১ মিনিট বন্ধ থাকবে।
+- প্রথম voice command-এ অনেক সময় লাগছে: model download হচ্ছে,
+  একবারই। পরের বার থেকে দ্রুত হবে।
+- বাংলা ভুল বুঝছে: config.json-এ voice-এর model "base" বদলে
+  "small" করো (আরেকবার প্রায় 500 MB download হবে, বুঝবে ভালো,
+  কিন্তু একটু ধীর)। Banglish command (somoy koto, chrome kholo)
+  base model-এই ভালো বোঝে।
+- উত্তর মুখে বলছে না: PC-র speaker/volume দেখো, তারপর উপরের
+  ধাপ ২-এর voice list বের করে আমাকে পাঠাও।
+- "faster-whisper install করা নেই" লেখা এলে ধাপ ১ আবার করো।
+
+
+নিরাপত্তা আর privacy
+---------------------
+- তোমার voice-এর recording PC-তে temp file হয়ে সঙ্গে সঙ্গে
+  মুছে যায়, কোথাও save থাকে না।
+- কথা বোঝা আর উত্তর বলা দুটোই PC-র ভেতরে। বাসার WiFi-র
+  বাইরে কিছু যায় না (একবারের download ছাড়া)।
+- Phone mode-এ PIN ছাড়া কেউ ঢুকতে পারবে না, ভুল PIN-এ
+  rate limit আছে। Router-এ কোনো port খোলা হয়নি, বাইরে
+  থেকে internet দিয়ে ঢোকার রাস্তা নেই।
+- সবুজ/হলুদ/লাল permission আগের মতোই: shutdown-এর মতো কাজে
+  voice দিলেও আগে confirm চাইবে, delete/password/payment block।
+- Emergency stop এখন মুখে বলা থামিয়েও দেয়।
+
+
+এই phase-এ যা এখনো নেই
+-------------------------
+- AI brain (Phase 3): এখন Jarvis শুধু শেখানো command বোঝে,
+  সাধারণ প্রশ্নের উত্তর পরে আসবে।
+- বাইরে থেকে চালানো (Tailscale + RustDesk): পরে আসবে। এখন
+  phone শুধু বাসার WiFi-তেই চলবে।

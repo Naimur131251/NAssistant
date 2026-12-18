@@ -1,0 +1,3 @@
+# Jarvis Phase 2: local speech-to-text (CPU). Everything else is
+# Python standard library. Install: pip install -r requirements.txt
+faster-whisper>=1.0,<2.0

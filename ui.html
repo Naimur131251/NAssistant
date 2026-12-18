@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — Coder-এর নিজের assistant</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Noto Sans Bengali", sans-serif;
+         background:#050b14; color:#d7f3ff; min-height:100vh; }
+  header { text-align:center; padding:28px 16px 8px; }
+  .orb { width:110px; height:110px; margin:0 auto 10px; border-radius:50%;
+         border:3px solid #19c8ff; box-shadow:0 0 35px #19c8ff88, inset 0 0 35px #19c8ff55;
+         display:flex; align-items:center; justify-content:center;
+         font-size:15px; letter-spacing:3px; color:#9fe8ff;
+         animation:pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  body.paused .orb { border-color:#ff5252; box-shadow:0 0 35px #ff525288, inset 0 0 35px #ff525255; color:#ffb3b3; animation:none; }
+  body.recording .orb { border-color:#ff5252; box-shadow:0 0 45px #ff5252aa, inset 0 0 45px #ff525266; color:#ffcdd2; animation:pulse .8s ease-in-out infinite; }
+  h1 { margin:4px 0; font-size:26px; letter-spacing:6px; }
+  #status { color:#7fd8ff; font-size:14px; }
+  main { max-width:820px; margin:0 auto; padding:16px; }
+  .card { background:#0a1626; border:1px solid #14405e; border-radius:14px; padding:16px; margin-bottom:16px; }
+  #chat { min-height:180px; max-height:46vh; overflow-y:auto; white-space:pre-wrap; line-height:1.65; }
+  .me { color:#ffe082; } .jarvis { color:#b9f0ff; }
+  .lvl-yellow{color:#ffd54f}.lvl-red{color:#ff8a80}
+  form { display:flex; gap:8px; }
+  input[type=text], input[type=password] { flex:1; padding:13px; border-radius:10px; border:1px solid #1d5b80;
+                     background:#06101e; color:#eaf9ff; font-size:16px; }
+  button { padding:12px 18px; border-radius:10px; border:1px solid #19c8ff;
+           background:#0a2c44; color:#c9f4ff; cursor:pointer; font-size:15px; }
+  button:hover { background:#0e3d5e; }
+  .quick { display:flex; flex-wrap:wrap; gap:8px; }
+  .quick button { padding:8px 12px; font-size:13px; }
+  #stopBtn { border-color:#ff5252; background:#3a0d12; color:#ffcdd2; }
+  #micWrap { text-align:center; padding:6px 0 2px; }
+  #micBtn { width:96px; height:96px; border-radius:50%; font-size:38px;
+            border:3px solid #19c8ff; background:#0a2c44;
+            box-shadow:0 0 28px #19c8ff66; touch-action:none; user-select:none;
+            -webkit-user-select:none; }
+  #micBtn.recording { border-color:#ff5252; background:#4a0f16;
+                      box-shadow:0 0 38px #ff5252aa; }
+  #micBtn:disabled { opacity:.45; }
+  #micLabel { color:#7fd8ff; font-size:14px; margin-top:8px; min-height:20px; }
+  #pinCard { display:none; border-color:#ffd54f; }
+  #logs { font-size:13px; max-height:220px; overflow-y:auto; white-space:pre-wrap; color:#9fc9dd; line-height:1.6; }
+  #confirmBox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72);
+                align-items:center; justify-content:center; padding:16px; z-index:10; }
+  #confirmCard { background:#0a1626; border:2px solid #ffd54f; border-radius:16px;
+                 padding:24px; max-width:440px; width:100%; text-align:center; }
+  #confirmCard .row { display:flex; gap:10px; justify-content:center; margin-top:18px; }
+  #yesBtn { border-color:#69f0ae; } #noBtn { border-color:#ff8a80; }
+  small { color:#6fa8c4; }
+</style>
+</head>
+<body>
+<header>
+  <div class="orb">JARVIS</div>
+  <h1>JARVIS</h1>
+  <div id="status">চালু হচ্ছে…</div>
+</header>
+<main>
+  <div class="card" id="pinCard">
+    <strong>🔐 Jarvis-এর PIN দাও</strong>
+    <p><small>Phone থেকে ঢুকতে PIN লাগে। একবার দিলে এই phone-এ মনে থাকবে।</small></p>
+    <form id="pinForm">
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" autocomplete="off">
+      <button type="submit">ঢুকো</button>
+    </form>
+  </div>
+  <div class="card">
+    <div id="chat"><span class="jarvis">Jarvis: আসসালামু আলাইকুম Coder। আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। 'help' লিখলে আমি কী কী পারি দেখাবো।
+</span></div>
+  </div>
+  <div class="card">
+    <div id="micWrap">
+      <button id="micBtn" type="button" aria-label="Voice command">🎙️</button>
+      <div id="micLabel">Mic চেপে কথা বলো, শেষ হলে আবার চাপো</div>
+    </div>
+    <div style="height:12px"></div>
+    <form id="cmdForm">
+      <input type="text" id="cmd" placeholder="যেমন: vs code kholo / volume baraw / note rakho kalke deploy" autocomplete="off">
+      <button type="submit">পাঠাও</button>
+    </form>
+    <div style="height:12px"></div>
+    <div class="quick" id="quick"></div>
+    <div style="height:12px"></div>
+    <button id="stopBtn" type="button">⛔ Emergency Stop</button>
+    <button id="resumeBtn" type="button">▶ আবার চালু করো</button>
+    <button id="voiceTestBtn" type="button">🔊 Voice test</button>
+  </div>
+  <div class="card">
+    <strong>সাম্প্রতিক log</strong> <small>(সব log শুধু তোমার PC-তেই থাকে)</small>
+    <div id="logs"></div>
+  </div>
+</main>
+
+<div id="confirmBox">
+  <div id="confirmCard">
+    <div style="font-size:34px">⚠️</div>
+    <p id="confirmText"></p>
+    <div class="row">
+      <button id="yesBtn" type="button">হ্যাঁ, করো</button>
+      <button id="noBtn" type="button">না, করো না</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const logsEl = document.getElementById('logs');
+const statusEl = document.getElementById('status');
+const micBtn = document.getElementById('micBtn');
+const micLabel = document.getElementById('micLabel');
+let pendingId = null;
+let jarvisPin = localStorage.getItem('jarvisPin') || '';
+
+function apiHeaders(extra) {
+  const headers = Object.assign({}, extra || {});
+  if (jarvisPin) headers['X-Jarvis-Pin'] = jarvisPin;
+  return headers;
+}
+
+async function apiFetch(path, options) {
+  options = options || {};
+  options.headers = apiHeaders(options.headers);
+  const resp = await fetch(path, options);
+  if (resp.status === 401 || resp.status === 429) {
+    document.getElementById('pinCard').style.display = 'block';
+  }
+  return resp;
+}
+
+document.getElementById('pinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  jarvisPin = document.getElementById('pinInput').value.trim();
+  localStorage.setItem('jarvisPin', jarvisPin);
+  document.getElementById('pinInput').value = '';
+  const ok = await refresh();
+  if (ok) document.getElementById('pinCard').style.display = 'none';
+});
+
+const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','niconhub kholo',
+  'volume baraw','volume komaw','mute koro','screenshot nao','somoy koto','note dekhao','system info dao'];
+const quick = document.getElementById('quick');
+quickCommands.forEach(c => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = c;
+  b.onclick = () => sendCommand(c);
+  quick.appendChild(b);
+});
+
+function addLine(who, text, level) {
+  const span = document.createElement('span');
+  span.className = who === 'me' ? 'me' : 'jarvis';
+  // Level tag sits inline with the label; green needs no tag at all.
+  let label = who === 'me' ? 'Coder: ' : 'Jarvis: ';
+  if (who !== 'me' && level && level !== 'green') {
+    label = 'Jarvis [' + level + ']: ';
+  }
+  span.textContent = label + text + '\n';
+  if (who !== 'me' && level && level !== 'green') {
+    span.classList.add('lvl-' + level);
+  }
+  chat.appendChild(span);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function refresh() {
+  try {
+    const resp = await apiFetch('/api/status');
+    if (!resp.ok) {
+      statusEl.textContent = '🔐 PIN দিয়ে ঢুকো';
+      return false;
+    }
+    const s = await resp.json();
+    document.body.classList.toggle('paused', s.paused);
+    statusEl.textContent = s.paused
+      ? '⛔ থামানো আছে — চালু করতে resume লেখো'
+      : '● চালু আছে — ' + (s.lan_enabled ? 'বাসার WiFi + PIN' : 'শুধু তোমার PC-তে (127.0.0.1)')
+        + (s.dry_run ? ' [dry-run]' : '');
+    const logs = await (await apiFetch('/api/logs?limit=30')).json();
+    logsEl.textContent = logs.map(l =>
+      l.created_at.replace('T',' ') + '  [' + l.level + ']  ' + l.command + '  →  ' + l.result
+    ).join('\n');
+    return true;
+  } catch (e) {
+    statusEl.textContent = 'Server-এর সঙ্গে যোগাযোগ হচ্ছে না। PC-তে python jarvis.py চালু আছে কিনা দেখো।';
+    return false;
+  }
+}
+
+function showResult(res) {
+  addLine('jarvis', res.message, res.level);
+  if (res.confirmation_id) {
+    pendingId = res.confirmation_id;
+    document.getElementById('confirmText').textContent = res.message;
+    document.getElementById('confirmBox').style.display = 'flex';
+  }
+  refresh();
+}
+
+async function sendCommand(text) {
+  if (!text.trim()) return;
+  addLine('me', text);
+  try {
+    const res = await (await apiFetch('/api/command', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    })).json();
+    showResult(res);
+  } catch (e) {
+    addLine('jarvis', 'Server-এ পাঠানো গেল না। PC-তে Jarvis চালু আছে কিনা দেখো।');
+  }
+}
+
+async function answerConfirm(accept) {
+  document.getElementById('confirmBox').style.display = 'none';
+  if (!pendingId) return;
+  const res = await (await apiFetch('/api/confirm', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({id: pendingId, accept})
+  })).json();
+  pendingId = null;
+  showResult(res);
+}
+
+// ---------------- Phone voice (push-to-talk) ----------------
+let recorder = null;
+let recordChunks = [];
+let recordTimer = null;
+let recordStartedAt = 0;
+
+function pickMimeType() {
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm',
+                      'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+  for (const type of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(type)) return type;
+  }
+  return '';
+}
+
+async function startRecording() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micLabel.textContent = 'এই browser-এ mic চলবে না। HTTPS ঠিক আছে কিনা দেখো (NOTE.txt)।';
+    addLine('jarvis', 'Mic পাওয়া যাচ্ছে না। Phone-এ mic শুধু HTTPS page-এ চলে — NOTE.txt-র mkcert ধাপগুলো করা হয়েছে কিনা দেখো।');
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio: true});
+  } catch (e) {
+    micLabel.textContent = 'Mic-এর অনুমতি পাইনি। Browser-এ mic Allow করো।';
+    return;
+  }
+  const mimeType = pickMimeType();
+  recorder = mimeType ? new MediaRecorder(stream, {mimeType})
+                      : new MediaRecorder(stream);
+  recordChunks = [];
+  recorder.ondataavailable = e => { if (e.data.size) recordChunks.push(e.data); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    sendVoice(new Blob(recordChunks, {type: recorder.mimeType || mimeType || 'audio/webm'}));
+  };
+  recorder.start();
+  recordStartedAt = Date.now();
+  document.body.classList.add('recording');
+  micBtn.classList.add('recording');
+  micBtn.textContent = '⏹️';
+  micLabel.textContent = '🔴 শুনছি… কথা শেষ হলে আবার চাপো';
+  recordTimer = setTimeout(stopRecording, 60000);  // 60s cap
+}
+
+function stopRecording() {
+  if (recordTimer) { clearTimeout(recordTimer); recordTimer = null; }
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  document.body.classList.remove('recording');
+  micBtn.classList.remove('recording');
+  micBtn.textContent = '🎙️';
+  micLabel.textContent = 'বুঝছি… একটু অপেক্ষা করো';
+}
+
+async function sendVoice(blob) {
+  micBtn.disabled = true;
+  try {
+    const resp = await apiFetch('/api/voice', {
+      method: 'POST',
+      headers: {'Content-Type': blob.type || 'audio/webm'},
+      body: blob
+    });
+    const res = await resp.json();
+    if (res.transcript) addLine('me', '🎙️ ' + res.transcript);
+    showResult(res);
+  } catch (e) {
+    addLine('jarvis', 'Voice পাঠানো গেল না। PC-তে Jarvis চালু আছে কিনা দেখো।');
+  } finally {
+    micBtn.disabled = false;
+    micLabel.textContent = 'Mic চেপে কথা বলো, শেষ হলে আবার চাপো';
+  }
+}
+
+micBtn.addEventListener('click', () => {
+  if (recorder && recorder.state === 'recording') stopRecording();
+  else startRecording();
+});
+
+document.getElementById('cmdForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const input = document.getElementById('cmd');
+  sendCommand(input.value);
+  input.value = '';
+});
+document.getElementById('yesBtn').onclick = () => answerConfirm(true);
+document.getElementById('noBtn').onclick = () => answerConfirm(false);
+document.getElementById('stopBtn').onclick = () => sendCommand('stop');
+document.getElementById('resumeBtn').onclick = () => sendCommand('resume');
+document.getElementById('voiceTestBtn').onclick = () => sendCommand('voice test');
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
