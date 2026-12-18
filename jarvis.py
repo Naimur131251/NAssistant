@@ -1,11 +1,12 @@
-"""Jarvis Phase 2 — local core + typed commands + phone voice + PC control.
+"""Jarvis Phase 4+5 — PC work, reminders, backup, phone Bangla voice, remote-ready.
 
 Default: binds to 127.0.0.1 only, nothing outside this PC can reach it.
 Phone mode (config lan.enabled) binds the home WiFi with HTTPS and a
 PIN for every non-localhost API request. No telemetry, no cloud calls:
-speech-to-text (faster-whisper) and voice reply (Windows SAPI) both run
-on this PC. The only internet touches are the one-time model/pip
-downloads and opening a website in your browser when you command it.
+speech-to-text (faster-whisper), voice reply (Windows SAPI) and the
+AI brain (Ollama + a small local model) all run on this PC. The only
+internet touches are the one-time model/pip downloads and opening a
+website in your browser when you command it.
 
 Run:  python jarvis.py
 Test: JARVIS_DRY_RUN=1 python jarvis.py
@@ -30,15 +31,64 @@ from storage import Storage
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Safe defaults so an old Phase 1 config.json works unchanged:
+# Safe defaults so an old Phase 1/2 config.json works unchanged:
 # LAN stays OFF until Coder turns it on and sets his own PIN.
+# AI brain defaults to a small CPU-friendly local model via Ollama;
+# if Ollama is not installed yet, questions get Bangla setup steps
+# and every Phase 1/2 command keeps working exactly as before.
+# Phase 4: Coder's projects under G:\PH\Test — edit paths in config.json
+# if a folder lives elsewhere; missing folder gives a Bangla error.
+DEFAULT_PROJECTS = {
+    "niconhub": {"label": "NIconHub", "path": r"G:\PH\Test\niconhub",
+                 "aliases": ["niconhub", "n icon hub", "এনআইকনহাব"],
+                 "dev_command": "npm run dev"},
+    "jarvis": {"label": "Jarvis", "path": r"G:\PH\Test\jarvis",
+               "aliases": ["jarvis project", "জার্ভিস", "project"],
+               "dev_command": "python jarvis.py"},
+    "e-railway": {"label": "E-Railway", "path": r"G:\PH\Test\e-railway",
+                  "aliases": ["e-railway", "e railway", "erailway",
+                              "ই-রেলওয়ে"],
+                  "dev_command": "npm run dev"},
+    "nbox-tv": {"label": "NBox TV", "path": r"G:\PH\Test\nbox-tv",
+                "aliases": ["nbox tv", "nbox", "এনবক্স টিভি"],
+                "dev_command": "npm run dev"},
+    "rpl": {"label": "RPL", "path": r"G:\PH\Test\rpl",
+            "aliases": ["rpl", "আরপিএল"], "dev_command": "npm run dev"},
+    "caresync": {"label": "CareSync", "path": r"G:\PH\Test\caresync",
+                 "aliases": ["caresync", "care sync", "কেয়ারসিঙ্ক"],
+                 "dev_command": "npm run dev"},
+    "shebaslot-client": {
+        "label": "ShebaSlot Client", "path": r"G:\PH\Test\shebaslot-client",
+        "aliases": ["shebaslot client", "sheba slot client"],
+        "dev_command": "npm run dev"},
+    "shebaslot-server": {
+        "label": "ShebaSlot Server", "path": r"G:\PH\Test\shebaslot-server",
+        "aliases": ["shebaslot server", "sheba slot server"],
+        "dev_command": "npm run dev"},
+    "pgcr": {"label": "Padma College (PGCR)", "path": r"G:\PH\Test\pgcr",
+             "aliases": ["pgcr", "padma college", "পদ্মা কলেজ"],
+             "dev_command": "npm run dev"},
+    "web-ide": {"label": "Web IDE", "path": r"G:\PH\Test\web-ide",
+                "aliases": ["web ide", "web-ide", "ওয়েব আইডিই"],
+                "dev_command": "npm run dev"},
+}
+
 CONFIG_DEFAULTS = {
     "voice": {"model": "base", "language": "auto", "beam_size": 3,
               "max_audio_mb": 10},
     "tts": {"mode": "sapi", "voice": "", "rate": 0,
-            "speak_typed_commands": False},
+            "speak_typed_commands": False, "phone_voice": True},
+    "projects": DEFAULT_PROJECTS,
+    "routine": {"apps": ["vscode", "chrome"], "sites": ["github"],
+                "close_apps": ["chrome"]},
+    "tray": {"enabled": False},
+    "backup": {"folder": "~/Documents/JarvisBackup"},
     "lan": {"enabled": False, "pin": "CHANGE-ME",
             "cert_file": "certs/jarvis.pem", "key_file": "certs/jarvis-key.pem"},
+    "ai": {"enabled": True, "model": "qwen2.5:3b",
+           "url": "http://127.0.0.1:11434", "max_tokens": 220,
+           "temperature": 0.4, "timeout_seconds": 180,
+           "history_turns": 6, "keep_alive": "30m"},
 }
 BLOCKED_PINS = {"", "CHANGE-ME", "1234", "0000", "1111", "password"}
 
@@ -104,12 +154,13 @@ def is_localhost(ip):
     return ip in ("127.0.0.1", "::1", "localhost")
 
 
-def make_core(config=None, db_path=None, dry_run=False, transcriber=None, speaker=None):
+def make_core(config=None, db_path=None, dry_run=False, transcriber=None,
+              speaker=None, brain=None):
     config = config or load_config()
     storage = Storage(db_path or (BASE_DIR / "data" / "jarvis.db"))
-    executor = ActionExecutor(config, dry_run=dry_run)
+    executor = ActionExecutor(config, dry_run=dry_run, base_dir=BASE_DIR)
     return JarvisCore(config, storage, executor,
-                      transcriber=transcriber, speaker=speaker)
+                      transcriber=transcriber, speaker=speaker, brain=brain)
 
 
 AUDIO_SUFFIXES = {
@@ -131,6 +182,15 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
 
         def _client_ip(self):
             return test_client_ip or self.client_address[0]
+
+        def _source(self):
+            """LAN/Tailscale client = phone; localhost = PC."""
+            return "pc" if is_localhost(self._client_ip()) else "phone"
+
+        def _phone_voice_ok(self):
+            # UI sets this only when a LOCAL Bengali voice exists on the
+            # phone, so reply text never goes to a cloud TTS voice.
+            return self.headers.get("X-Jarvis-Phone-Voice", "") == "1"
 
         def _authorized(self):
             """Localhost is PIN-free; LAN clients need the PIN header."""
@@ -186,6 +246,8 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                     status = core.status()
                     status["lan_enabled"] = bool(
                         config.get("lan", {}).get("enabled"))
+                    status["lan_ip"] = _lan_ip()
+                    status["tailscale_ip"] = _tailscale_ip()
                     self._send_json(status)
                 elif parsed.path == "/api/logs":
                     limit = int(parse_qs(parsed.query).get("limit", ["50"])[0])
@@ -209,7 +271,9 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                 return
             data = self._read_json()
             if parsed.path == "/api/command":
-                self._send_json(core.handle(str(data.get("text", ""))))
+                self._send_json(core.handle(
+                    str(data.get("text", "")), source=self._source(),
+                    phone_voice_ok=self._phone_voice_ok()))
             elif parsed.path == "/api/confirm":
                 self._send_json(core.confirm(str(data.get("id", "")), bool(data.get("accept"))))
             elif parsed.path == "/api/stop":
@@ -234,9 +298,24 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
             audio = self.rfile.read(length)
             content_type = (self.headers.get("Content-Type") or "").split(";")[0].strip()
             suffix = AUDIO_SUFFIXES.get(content_type, ".webm")
-            self._send_json(core.handle_voice(audio, suffix))
+            self._send_json(core.handle_voice(
+                audio, suffix, phone_voice_ok=self._phone_voice_ok()))
 
     return Handler
+
+
+def _tailscale_ip():
+    """Tailscale assigns 100.64.0.0/10 addresses; hint only, no network."""
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None,
+                                       socket.AF_INET):
+            ip = info[4][0]
+            first, second = ip.split(".")[:2]
+            if first == "100" and 64 <= int(second) <= 127:
+                return ip
+    except (OSError, ValueError):
+        pass
+    return None
 
 
 def _lan_ip():
@@ -305,6 +384,16 @@ def main():
         if not use_https:
             print("সতর্কতা: HTTPS certificate পাইনি, তাই phone-এর mic চলবে না "
                   "(typed command চলবে)। NOTE.txt-র mkcert ধাপগুলো করো।")
+    core.start_reminder_thread()
+    if (config.get("tray") or {}).get("enabled"):
+        try:
+            from tray import start_tray
+            if start_tray(core, url):
+                print("Tray icon চালু হয়েছে (ঘড়ির পাশে)।")
+            else:
+                print("Tray icon চালু করা গেল না, Jarvis এমনিতেই চলবে।")
+        except Exception:
+            print("Tray icon চালু করা গেল না, Jarvis এমনিতেই চলবে।")
     print("বন্ধ করতে এই window-তে Ctrl+C চাপো।")
     if os.environ.get("JARVIS_NO_BROWSER") != "1":
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

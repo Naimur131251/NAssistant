@@ -1,3 +1,7 @@
 # Jarvis Phase 2: local speech-to-text (CPU). Everything else is
 # Python standard library. Install: pip install -r requirements.txt
 faster-whisper>=1.0,<2.0
+# PyAV 19 removed metadata_errors, which faster-whisper 1.2.1 still
+# passes to av.open() — every transcription then fails with
+# "open() got an unexpected keyword argument 'metadata_errors'".
+av>=14,<19

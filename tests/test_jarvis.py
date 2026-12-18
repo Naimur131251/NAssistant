@@ -1,4 +1,4 @@
-"""Jarvis tests (Phase 1 + 2) — dry-run/mocked, nothing real happens."""
+"""Jarvis tests (Phase 1 + 2 + 3) — dry-run/mocked, nothing real happens."""
 import json
 import os
 import sys
@@ -19,8 +19,30 @@ import jarvis as jarvis_server  # noqa: E402
 BASE = Path(__file__).resolve().parent.parent
 
 
+class FakeBrain:
+    """Mocked Phase 3 brain: no Ollama, no network, fixed answers."""
+
+    model = "qwen2.5:3b"
+
+    def __init__(self, answer="AI উত্তর: এটা brain-এর জবাব।", error=None):
+        self.answer = answer
+        self.error = error
+        self.asked = []
+
+    def ask(self, text):
+        self.asked.append(text)
+        if self.error is not None:
+            raise self.error
+        return self.answer
+
+    def check(self):
+        if self.error is not None:
+            raise self.error
+        return "AI brain ঠিক আছে ✅ Ollama চলছে, model 'qwen2.5:3b' তৈরি।"
+
+
 def make_core(tmpdir, search_folders=None, transcriber=None, speaker=None,
-              config_overrides=None):
+              config_overrides=None, brain=None):
     config = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
     if search_folders is not None:
         config["allowed_search_folders"] = search_folders
@@ -32,7 +54,8 @@ def make_core(tmpdir, search_folders=None, transcriber=None, speaker=None,
     storage = Storage(Path(tmpdir) / "test.db")
     executor = ActionExecutor(config, dry_run=True)
     return JarvisCore(config, storage, executor,
-                      transcriber=transcriber, speaker=speaker)
+                      transcriber=transcriber, speaker=speaker,
+                      brain=brain if brain is not None else FakeBrain())
 
 
 class ParserTests(unittest.TestCase):
@@ -171,9 +194,12 @@ class FlowTests(unittest.TestCase):
         res = self.core.handle("note dekhao")
         self.assertIn("kalke deploy", res["message"])
 
-    def test_unknown_command(self):
+    def test_unknown_command_goes_to_brain(self):
         res = self.core.handle("ajke brishti hobe naki bolo to")
-        self.assertIn("help", res["message"])
+        self.assertTrue(res["ok"])
+        self.assertIn("brain-এর জবাব", res["message"])
+        self.assertEqual(self.core.brain.asked,
+                         ["ajke brishti hobe naki bolo to"])
 
 
 class FileSearchTests(unittest.TestCase):
@@ -359,6 +385,8 @@ class LanSecurityTests(unittest.TestCase):
         self.assertIn("voice", config)
         self.assertIn("tts", config)
         self.assertIn("lan", config)
+        self.assertIn("ai", config)
+        self.assertEqual(config["ai"]["model"], "qwen2.5:3b")
 
     def test_pin_limiter_locks_after_fails(self):
         limiter = jarvis_server.PinLimiter(max_fails=3, lock_seconds=60)
@@ -447,6 +475,118 @@ class VoiceHttpTests(unittest.TestCase):
         self.assertIn('id="micBtn"', html)
         self.assertIn("MediaRecorder", html)
         self.assertIn("level !== 'green'", html)
+
+
+# ----------------------------------------------------------------------
+# Phase 3: local AI brain (mocked — no real Ollama in tests)
+# ----------------------------------------------------------------------
+from brain import Brain, BrainUnavailable  # noqa: E402
+
+
+class BrainTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_brain_disabled_keeps_old_unknown_message(self):
+        core = make_core(self.tmp.name,
+                         config_overrides={"ai": {"enabled": False}})
+        try:
+            res = core.handle("ajke brishti hobe naki bolo to")
+            self.assertIn("help", res["message"])
+            self.assertEqual(core.brain.asked, [])
+            self.assertFalse(core.status()["ai_enabled"])
+        finally:
+            core.storage.close()
+
+    def test_brain_error_gives_bangla_guidance(self):
+        brain = Brain({"ai": {"model": "qwen2.5:3b"}})
+        error = BrainUnavailable(brain._not_running_message())
+        core = make_core(self.tmp.name, brain=FakeBrain(error=error))
+        try:
+            res = core.handle("react ki bolo to")
+            self.assertIn("winget install Ollama.Ollama", res["message"])
+            self.assertIn("ollama pull qwen2.5:3b", res["message"])
+        finally:
+            core.storage.close()
+
+    def test_brain_test_command(self):
+        core = make_core(self.tmp.name)
+        try:
+            for text in ("brain test", "ai test"):
+                res = core.handle(text)
+                self.assertTrue(res["ok"])
+                self.assertIn("AI brain ঠিক আছে", res["message"])
+            status = core.status()
+            self.assertTrue(status["ai_enabled"])
+            self.assertEqual(status["ai_model"], "qwen2.5:3b")
+        finally:
+            core.storage.close()
+
+    def test_ai_toggle_off_and_on(self):
+        core = make_core(self.tmp.name)
+        try:
+            res = core.handle("ai bondho")
+            self.assertIn("বন্ধ করে দিলাম", res["message"])
+            res = core.handle("react ki bolo to")
+            self.assertIn("help", res["message"])
+            self.assertEqual(core.brain.asked, [])
+            res = core.handle("brain test")
+            self.assertIn("বন্ধ আছে", res["message"])
+            res = core.handle("ai chalu")
+            self.assertIn("চালু হলো", res["message"])
+            res = core.handle("react ki bolo to")
+            self.assertIn("brain-এর জবাব", res["message"])
+        finally:
+            core.storage.close()
+
+    def test_known_commands_never_hit_brain(self):
+        core = make_core(self.tmp.name)
+        try:
+            core.handle("somoy koto")
+            core.handle("chrome kholo")
+            self.assertEqual(core.brain.asked, [])
+        finally:
+            core.storage.close()
+
+    def test_history_trimming_and_payload(self):
+        brain = Brain({"ai": {"model": "qwen2.5:3b", "history_turns": 2,
+                              "max_tokens": 123}})
+        payloads = []
+
+        def fake_request(path, payload=None, timeout=None):
+            payloads.append((path, payload))
+            return {"message": {"content": "ঠিক আছে Coder।"}}
+
+        brain._request_json = fake_request
+        for i in range(4):
+            self.assertEqual(brain.ask(f"প্রশ্ন {i}"), "ঠিক আছে Coder।")
+        # Only the last 2 turns (4 messages) are kept.
+        self.assertEqual(len(brain._history), 4)
+        self.assertEqual(brain._history[0]["content"], "প্রশ্ন 2")
+        path, payload = payloads[-1]
+        self.assertEqual(path, "/api/chat")
+        self.assertEqual(payload["model"], "qwen2.5:3b")
+        self.assertFalse(payload["stream"])
+        self.assertEqual(payload["options"]["num_predict"], 123)
+        self.assertEqual(payload["messages"][0]["role"], "system")
+        self.assertIn("Jarvis", payload["messages"][0]["content"])
+
+    def test_check_model_missing_guidance(self):
+        brain = Brain({"ai": {"model": "qwen2.5:3b"}})
+        brain._request_json = lambda path, payload=None, timeout=None: {
+            "models": [{"name": "llama3.2:3b"}]}
+        with self.assertRaises(BrainUnavailable) as ctx:
+            brain.check()
+        self.assertIn("ollama pull qwen2.5:3b", str(ctx.exception))
+
+    def test_check_ok_when_model_present(self):
+        brain = Brain({"ai": {"model": "qwen2.5:3b"}})
+        brain._request_json = lambda path, payload=None, timeout=None: {
+            "models": [{"name": "qwen2.5:3b"}]}
+        self.assertIn("AI brain ঠিক আছে", brain.check())
 
 
 if __name__ == "__main__":

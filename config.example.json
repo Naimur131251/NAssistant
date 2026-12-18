@@ -1,4 +1,14 @@
 {
+  "ai": {
+    "enabled": true,
+    "history_turns": 6,
+    "keep_alive": "30m",
+    "max_tokens": 220,
+    "model": "qwen2.5:3b",
+    "temperature": 0.4,
+    "timeout_seconds": 180,
+    "url": "http://127.0.0.1:11434"
+  },
   "allowed_commands": [
     "npm run dev",
     "npm run build",
@@ -111,10 +121,147 @@
       "process": "WhatsApp.exe"
     }
   },
+  "backup": {
+    "folder": "~/Documents/JarvisBackup"
+  },
+  "lan": {
+    "cert_file": "certs/jarvis.pem",
+    "enabled": false,
+    "key_file": "certs/jarvis-key.pem",
+    "pin": "CHANGE-ME"
+  },
   "port": 8765,
   "project_folders": [
     "G:\\PH\\Test\\your-project-here"
   ],
+  "projects": {
+    "caresync": {
+      "aliases": [
+        "caresync",
+        "care sync",
+        "কেয়ারসিঙ্ক"
+      ],
+      "dev_command": "npm run dev",
+      "label": "CareSync",
+      "path": "G:\\PH\\Test\\caresync"
+    },
+    "e-railway": {
+      "aliases": [
+        "e-railway",
+        "e railway",
+        "erailway",
+        "ই-রেলওয়ে"
+      ],
+      "dev_command": "npm run dev",
+      "label": "E-Railway",
+      "path": "G:\\PH\\Test\\e-railway"
+    },
+    "jarvis": {
+      "aliases": [
+        "jarvis project",
+        "জার্ভিস",
+        "project"
+      ],
+      "dev_command": "python jarvis.py",
+      "label": "Jarvis",
+      "path": "G:\\PH\\Test\\jarvis"
+    },
+    "nbox-tv": {
+      "aliases": [
+        "nbox tv",
+        "nbox",
+        "এনবক্স টিভি"
+      ],
+      "dev_command": "npm run dev",
+      "label": "NBox TV",
+      "path": "G:\\PH\\Test\\nbox-tv"
+    },
+    "niconhub": {
+      "aliases": [
+        "niconhub",
+        "n icon hub",
+        "এনআইকনহাব"
+      ],
+      "dev_command": "npm run dev",
+      "label": "NIconHub",
+      "path": "G:\\PH\\Test\\niconhub"
+    },
+    "pgcr": {
+      "aliases": [
+        "pgcr",
+        "padma college",
+        "পদ্মা কলেজ"
+      ],
+      "dev_command": "npm run dev",
+      "label": "Padma College (PGCR)",
+      "path": "G:\\PH\\Test\\pgcr"
+    },
+    "rpl": {
+      "aliases": [
+        "rpl",
+        "আরপিএল"
+      ],
+      "dev_command": "npm run dev",
+      "label": "RPL",
+      "path": "G:\\PH\\Test\\rpl"
+    },
+    "shebaslot-client": {
+      "aliases": [
+        "shebaslot client",
+        "sheba slot client"
+      ],
+      "dev_command": "npm run dev",
+      "label": "ShebaSlot Client",
+      "path": "G:\\PH\\Test\\shebaslot-client"
+    },
+    "shebaslot-server": {
+      "aliases": [
+        "shebaslot server",
+        "sheba slot server"
+      ],
+      "dev_command": "npm run dev",
+      "label": "ShebaSlot Server",
+      "path": "G:\\PH\\Test\\shebaslot-server"
+    },
+    "web-ide": {
+      "aliases": [
+        "web ide",
+        "web-ide",
+        "ওয়েব আইডিই"
+      ],
+      "dev_command": "npm run dev",
+      "label": "Web IDE",
+      "path": "G:\\PH\\Test\\web-ide"
+    }
+  },
+  "routine": {
+    "apps": [
+      "vscode",
+      "chrome"
+    ],
+    "close_apps": [
+      "chrome"
+    ],
+    "sites": [
+      "github"
+    ]
+  },
+  "tray": {
+    "enabled": false
+  },
+  "tts": {
+    "mode": "sapi",
+    "phone_voice": true,
+    "rate": 0,
+    "speak_typed_commands": false,
+    "voice": ""
+  },
+  "voice": {
+    "beam_size": 3,
+    "language": "auto",
+    "max_audio_mb": 10,
+    "model": "base"
+  },
   "websites": {
     "erailway": {
       "aliases": [
@@ -184,23 +331,5 @@
       "label": "YouTube",
       "url": "https://www.youtube.com"
     }
-  },
-  "voice": {
-    "model": "base",
-    "language": "auto",
-    "beam_size": 3,
-    "max_audio_mb": 10
-  },
-  "tts": {
-    "mode": "sapi",
-    "voice": "",
-    "rate": 0,
-    "speak_typed_commands": false
-  },
-  "lan": {
-    "enabled": false,
-    "pin": "CHANGE-ME",
-    "cert_file": "certs/jarvis.pem",
-    "key_file": "certs/jarvis-key.pem"
   }
 }

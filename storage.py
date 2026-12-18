@@ -21,6 +21,15 @@ class Storage:
                 )"""
             )
             self._conn.execute(
+                """CREATE TABLE IF NOT EXISTS reminders (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    text TEXT NOT NULL,
+                    due_at REAL NOT NULL,
+                    created_at TEXT NOT NULL,
+                    done INTEGER NOT NULL DEFAULT 0
+                )"""
+            )
+            self._conn.execute(
                 """CREATE TABLE IF NOT EXISTS command_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     created_at TEXT NOT NULL,
@@ -63,6 +72,45 @@ class Storage:
                 (limit,),
             ).fetchall()
         return [dict(r) for r in rows]
+
+    # -- reminders (Phase 4) -------------------------------------------
+    def add_reminder(self, text, due_at):
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "INSERT INTO reminders (text, due_at, created_at) VALUES (?, ?, ?)",
+                (text, float(due_at), self._now()),
+            )
+            return cur.lastrowid
+
+    def list_reminders(self, pending_only=True):
+        query = "SELECT id, text, due_at, created_at, done FROM reminders"
+        if pending_only:
+            query += " WHERE done = 0"
+        query += " ORDER BY due_at ASC"
+        with self._lock:
+            rows = self._conn.execute(query).fetchall()
+        return [dict(r) for r in rows]
+
+    def due_reminders(self, now):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT id, text, due_at, created_at, done FROM reminders "
+                "WHERE done = 0 AND due_at <= ? ORDER BY due_at ASC",
+                (float(now),),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def mark_reminder_done(self, reminder_id):
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE reminders SET done = 1 WHERE id = ?", (reminder_id,))
+
+    def cancel_reminders(self):
+        """Cancel all pending reminders; returns how many were cancelled."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "UPDATE reminders SET done = 1 WHERE done = 0")
+            return cur.rowcount
 
     def close(self):
         with self._lock:

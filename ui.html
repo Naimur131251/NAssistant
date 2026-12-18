@@ -115,9 +115,34 @@ const micLabel = document.getElementById('micLabel');
 let pendingId = null;
 let jarvisPin = localStorage.getItem('jarvisPin') || '';
 
+// ---- Phone Bengali voice (Phase 5) ----
+// Only a LOCAL Bengali voice is used: a network/cloud voice would send
+// the reply text outside the phone, which Jarvis never does. If no
+// local bn voice exists, the header stays off and the PC speaker
+// answers as before.
+let bnVoice = null;
+function pickBnVoice() {
+  if (!window.speechSynthesis) { bnVoice = null; return; }
+  const voices = speechSynthesis.getVoices() || [];
+  bnVoice = voices.find(v => /^bn/i.test(v.lang) && v.localService) || null;
+}
+pickBnVoice();
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = pickBnVoice;
+}
+function speakOnPhone(text) {
+  if (!bnVoice || !text) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.voice = bnVoice;
+  utter.lang = bnVoice.lang;
+  speechSynthesis.speak(utter);
+}
+
 function apiHeaders(extra) {
   const headers = Object.assign({}, extra || {});
   if (jarvisPin) headers['X-Jarvis-Pin'] = jarvisPin;
+  if (bnVoice) headers['X-Jarvis-Phone-Voice'] = '1';
   return headers;
 }
 
@@ -141,7 +166,8 @@ document.getElementById('pinForm').addEventListener('submit', async e => {
 });
 
 const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','niconhub kholo',
-  'volume baraw','volume komaw','mute koro','screenshot nao','somoy koto','note dekhao','system info dao'];
+  'volume baraw','volume komaw','mute koro','screenshot nao','somoy koto','note dekhao','system info dao',
+  'kaj suru koro','reminder dekhao','ram koto free','backup nao'];
 const quick = document.getElementById('quick');
 quickCommands.forEach(c => {
   const b = document.createElement('button');
@@ -192,6 +218,7 @@ async function refresh() {
 
 function showResult(res) {
   addLine('jarvis', res.message, res.level);
+  if (res.speak_text) speakOnPhone(res.speak_text);
   if (res.confirmation_id) {
     pendingId = res.confirmation_id;
     document.getElementById('confirmText').textContent = res.message;

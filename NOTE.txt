@@ -1,187 +1,215 @@
-Jarvis Phase 2 — Phone দিয়ে voice command
-==========================================
+Jarvis Phase 4 + 5 — PC-র কাজ + সাজানো + বাইরে থেকে চালানোর প্রস্তুতি
+====================================================================
 
-Phase 2-তে নতুন যা এলো:
-- Phone-এর mic button চেপে কথা বললেই Jarvis শুনবে, বুঝবে, কাজ করবে
-- কথা বোঝা (speech-to-text) তোমার PC-তেই হবে — faster-whisper, CPU দিয়ে
-- Jarvis-এর উত্তর PC-র speaker-এ মুখে বলবে (Windows-এর নিজের voice)
-- Type করে command আগের মতোই চলবে
-- [green] লেখাটা আর আলাদা লাইনে আসবে না
-
-সবকিছু আগের মতোই: free, তোমার PC-র ভেতরে, কোনো data বাইরে যাবে না।
-শুধু একবারের download আছে (নিচে বলা আছে), তারপর পুরোপুরি offline।
+Phase 4-তে Jarvis PC-র অনেক কাজ শিখলো, Phase 5-এ এলো auto-start,
+tray icon, backup, phone-এর আসল বাংলা voice, আর বাইরে থেকে চালানোর
+(Tailscale + RustDesk) পুরো guide। সব আগের মতোই 100% free আর local —
+কোনো data PC-র বাইরে যাবে না। নতুন কোনো pip install লাগবে না।
 
 
-আগের Phase 1 থেকে update করতে হলে
------------------------------------
-তোমার চালু jarvis folder-এ শুধু এই file-গুলো replace করো:
-  jarvis.py, core.py, ui.html, NOTE.txt, README.md
-আর এই নতুন file-গুলো যোগ করো:
-  voice.py, requirements.txt
-তোমার config.json আর data folder যেমন আছে তেমনই রাখো — নতুন
-setting-গুলো code নিজে default ধরে নেবে, config বদলাতে হবে না
-(শুধু phone mode চালু করার সময় PIN বসাতে হবে, নিচে ধাপ ৪)।
+১) Update করা (Phase 3 থেকে)
+------------------------------
+Zip থেকে এই file গুলো jarvis folder-এ replace/যোগ করো:
+  replace: jarvis.py, core.py, actions.py, storage.py, ui.html,
+           README.md, NOTE.txt, start.bat
+  নতুন:    tray.py, scripts/setup_autostart.py
+  চাইলে:   config.example.json (শুধু দেখার জন্য)
 
-একদম নতুন করে বসালে: zip extract করে jarvis folder-টা যেখানে
-খুশি রাখো, তারপর নিচের ধাপগুলো।
+তোমার নিজের config.json, data folder আর certs folder-এ হাত দিও না —
+PIN, certificate, note সব আগের মতোই থাকবে। নতুন setting (projects,
+routine, tray, backup, phone voice) code নিজে থেকে default বসিয়ে
+নেবে, config.json বদলানো বাধ্যতামূলক নয়।
 
-
-ধাপ ১ — Voice শোনার software install (একবার)
-----------------------------------------------
-jarvis folder-এ terminal খুলে চালাও:
-
-  pip install -r requirements.txt
-
-(pip না চললে:  py -m pip install -r requirements.txt)
-
-এটা faster-whisper নামাবে। প্রথম voice command-এর সময় model-ও
-download হবে একবার:
-  base model  = প্রায় 150 MB (default, তোমার i5-4570-তে এটাই ঠিক)
-  small model = প্রায় 500 MB (বাংলা ভালো বুঝবে, কিন্তু ধীর)
-এই download-গুলোই একমাত্র internet ব্যবহার। এরপর internet
-বন্ধ থাকলেও voice চলবে। চাইলে পরে HF_HUB_OFFLINE=1 বসিয়ে
-নিজেই প্রমাণ করে দেখতে পারো যে আর কোনো network লাগে না।
-
-RAM/CPU হিসাব: base model RAM নেবে প্রায় 1 GB-এর কম, কথা বুঝতে
-কয়েক সেকেন্ড লাগতে পারে (processor দিয়ে হচ্ছে বলে)। Command
-চালানো আগের মতোই সঙ্গে সঙ্গে হবে।
-
-
-ধাপ ২ — PC-তে Jarvis চালু করে voice test
-------------------------------------------
+তারপর আগের মতোই চালাও:
   python jarvis.py
-
-Browser-এ Jarvis খুলবে। আগে typed command-এ লেখো:
-
-  voice test
-
-PC speaker-এ Jarvis-এর voice শোনা যাওয়ার কথা।
-
-সৎ কথা: Windows-এ বাংলা voice install না থাকলে English voice
-বাংলা লেখা বাদ দিয়ে যেতে পারে বা ভুল উচ্চারণ করতে পারে। কোন
-voice install আছে দেখতে PowerShell-এ চালাও:
-
-  Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name + " | " + $_.VoiceInfo.Culture }
-
-ওই list-টা আমাকে পাঠালে আমি বলে দেবো config-এ কোন voice বসাবে।
-Voice একদম বন্ধ রাখতে চাইলে config.json-এ tts-এর mode "off" করো,
-উত্তর শুধু লেখা হিসেবে আসবে।
+Browser-এ http://127.0.0.1:8765 খুলবে। Phone থেকেও আগের ঠিকানাতেই
+(https://192.168.1.103:8765, একই WiFi, PIN দিয়ে) চলবে।
 
 
-ধাপ ৩ — Phone-এর mic-এর জন্য HTTPS certificate (একবার)
----------------------------------------------------------
-Phone-এর browser নিরাপত্তার জন্য শুধু HTTPS page-এ mic দেয়।
-তাই PC-তেই নিজের certificate বানাতে হবে (mkcert দিয়ে, free):
+২) Phase 4 — নতুন PC-র কাজের command
+--------------------------------------
+সব command type করে বা phone-এ মুখে বললেই চলবে (বাংলা/Banglish/English)।
 
-১) PC-তে terminal-এ চালাও:
-     winget install FiloSottile.mkcert
-   তারপর নতুন terminal খুলে:
-     mkcert -install
+Project (তোমার G:\PH\Test-এর folder ধরে বসানো আছে):
+  niconhub project kholo     -> VS Code-এ NIconHub project খুলবে
+  niconhub folder kholo      -> Explorer-এ folder খুলবে
+  niconhub run koro          -> dev server নতুন terminal-এ চালু হবে
+                                (আগে অনুমতি চাইবে; বন্ধ করতে ওই
+                                terminal-এ Ctrl+C)
+  একইভাবে: jarvis, e-railway, nbox tv, rpl, caresync,
+  shebaslot client, shebaslot server, pgcr (padma college), web ide
+  শুধু "niconhub kholo" বললে আগের মতো website-ই খুলবে।
+  কোনো project-এর folder অন্য জায়গায় থাকলে config.json-এ
+  "projects"-এর ভেতর ওই project-এর "path" ঠিক করে দাও। Folder না
+  পেলে Jarvis বাংলায় বলে দেবে কোন ঠিকানায় খুঁজেছে।
 
-২) PC-র LAN IP বের করো:
-     ipconfig
-   "IPv4 Address" লেখা নম্বরটা নাও, যেমন 192.168.1.105
+Folder / drive:
+  downloads kholo / documents kholo / desktop kholo
+  pictures kholo / videos kholo / music kholo
+  g drive kholo   (c drive kholo-ও চলবে)
 
-৩) jarvis folder-এর ভেতরে certs নামে folder বানিয়ে, ওই IP দিয়ে
-   certificate বানাও (নিজের IP বসাও):
-     mkdir certs
-     mkcert -cert-file certs\jarvis.pem -key-file certs\jarvis-key.pem 192.168.1.105 localhost 127.0.0.1
+Volume:
+  volume 50 koro       -> volume ঠিক 50% হবে (0-100)
+  volume koto ache     -> এখন কত % আছে বলবে
+  volume baraw / komaw / mute koro আগের মতোই আছে।
 
-৪) mkcert-এর root certificate phone-এ install করো, যাতে phone
-   তোমার PC-র certificate বিশ্বাস করে। File-টা কোথায় আছে দেখতে:
-     mkcert -CAROOT
-   ওই folder-এর rootCA.pem file-টা phone-এ পাঠাও (USB বা নিজেকে
-   WhatsApp করে), তারপর:
-   - Android: Settings → Security → Encryption & credentials →
-     Install a certificate → CA certificate → rootCA.pem বেছে নাও
-     (নাম চাইলে Jarvis লেখো)
-   - iPhone: file-টা খুলে profile install করো, তারপর Settings →
-     General → About → Certificate Trust Settings-এ গিয়ে চালু করো
+Reminder (PC speaker-এ মুখে বলবে, Jarvis বন্ধ থাকলে চালু হওয়ার পর):
+  10 minute por mone koriye dao deploy korte hobe
+  1 ghonta por reminder dao class ache
+  kal sokal 9 tay reminder dao class ache
+  ajke rat 9:30 tay reminder dao ghumate hobe
+  reminder dekhao      -> বসানো reminder-এর তালিকা
+  reminder batil koro  -> সব reminder বাতিল
+  Reminder database-এ থাকে, PC/Jarvis restart হলেও হারাবে না।
 
-সাবধান: rootCA-key.pem file-টা কখনো কারো সঙ্গে share করবে না,
-কোথাও upload করবে না। ওটা শুধু তোমার PC-তেই থাকবে।
+Shutdown timer:
+  30 minute por pc off koro   -> অনুমতি চেয়ে timer বসাবে
+  shutdown batil koro         -> timer বাতিল, PC চালু থাকবে
 
+কাজের routine:
+  kaj suru koro   -> VS Code + Chrome + GitHub একসাথে খুলবে
+                     (config.json-এর "routine"-এ বদলাতে পারো)
+  kaj sesh        -> অনুমতি নিয়ে routine-এর app বন্ধ করবে
+                     (default-এ শুধু Chrome; VS Code বন্ধ করবে না,
+                     যাতে অর্ধেক কাজ হারিয়ে না যায়)
 
-ধাপ ৪ — Phone mode চালু করা (config)
--------------------------------------
-config.json খুলে শেষে এই অংশটা যোগ করো (আগে থেকে থাকলে
-শুধু মানগুলো বদলাও)। PIN-এ নিজের পছন্দের নম্বর বসাও:
+Clipboard:
+  clipboard e ki ache          -> copy করা লেখা দেখাবে
+  clipboard e rakho <লেখা>     -> লেখাটা clipboard-এ রেখে দেবে
+  Clipboard-এর লেখা log-এ রাখা হয় না।
 
-  "lan": {
-    "enabled": true,
-    "pin": "তোমার-PIN",
-    "cert_file": "certs/jarvis.pem",
-    "key_file": "certs/jarvis-key.pem"
-  }
+PC-র অবস্থা:
+  ram koto free        -> RAM মোট/ফাঁকা, C ও G drive-এ জায়গা,
+                          কোন app সবচেয়ে বেশি RAM খাচ্ছে
+  disk e jayga koto    -> একই উত্তর
 
-PIN না বসালে বা 1234 রাখলে Jarvis phone mode চালুই করবে না —
-এটা ইচ্ছা করেই, যাতে PIN ছাড়া WiFi-তে খুলে না যায়।
-
-তারপর আবার চালাও:
-  python jarvis.py
-
-Terminal-এ phone-এর address দেখাবে, যেমন:
-  Phone থেকে (একই WiFi): https://192.168.1.105:8765 — PIN লাগবে
-
-
-ধাপ ৫ — Phone থেকে প্রথম voice test
-------------------------------------
-১) Phone আর PC একই WiFi-তে রাখো
-২) Phone-এর browser-এ ওই address খোলো: https://192.168.1.105:8765
-৩) PIN দাও (একবার দিলে phone মনে রাখবে)
-৪) বড় mic button চাপো, browser mic-এর অনুমতি চাইলে Allow করো
-৫) কথা বলো, শেষ হলে আবার mic button চাপো
-
-এই order-এ test করো:
-  "somoy koto"
-  "chrome kholo"
-  "volume baraw"
-  "note rakho kalke deploy korte hobe"
-  "note dekhao"
-  "stop"  তারপর  "resume"
-
-তুমি যা বললে তা লেখা হিসেবে screen-এ দেখাবে, Jarvis উত্তর
-দেবে লেখায় + PC speaker-এ মুখে।
-
-মনে রেখো: HTTPS ঠিক হওয়ার আগেও phone থেকে type করে command
-দেওয়া যাবে, শুধু mic-এর জন্যই HTTPS লাগে।
+File খুলে দেওয়া:
+  file khujo resume    -> আগের মতো খুঁজবে
+  prothom file ta kholo -> খুঁজে পাওয়া প্রথম file-টা খুলে দেবে
+  (dwitiyo/tritiyo file ta kholo-ও চলবে। গোপন file — .env,
+  password, keystore জাতীয় — আগের মতোই খুলবে না।)
 
 
-সমস্যা হলে
-----------
-- Mic button চাপলে কিছু হয় না / mic বন্ধ: page-টা HTTPS কিনা
-  দেখো, rootCA.pem phone-এ install + trust হয়েছে কিনা দেখো,
-  browser-এ mic Allow করা আছে কিনা দেখো।
-- PIN ভুল বলছে: config.json-এর lan.pin আর phone-এ দেওয়া PIN
-  মিলিয়ে দেখো। ৫ বার ভুল হলে ১ মিনিট বন্ধ থাকবে।
-- প্রথম voice command-এ অনেক সময় লাগছে: model download হচ্ছে,
-  একবারই। পরের বার থেকে দ্রুত হবে।
-- বাংলা ভুল বুঝছে: config.json-এ voice-এর model "base" বদলে
-  "small" করো (আরেকবার প্রায় 500 MB download হবে, বুঝবে ভালো,
-  কিন্তু একটু ধীর)। Banglish command (somoy koto, chrome kholo)
-  base model-এই ভালো বোঝে।
-- উত্তর মুখে বলছে না: PC-র speaker/volume দেখো, তারপর উপরের
-  ধাপ ২-এর voice list বের করে আমাকে পাঠাও।
-- "faster-whisper install করা নেই" লেখা এলে ধাপ ১ আবার করো।
+৩) Phase 5 — auto-start, tray, backup, phone voice
+-----------------------------------------------------
+Auto-start (PC login করলেই Jarvis নিজে চালু):
+  jarvis folder-এ terminal খুলে একবার চালাও:
+    python scripts/setup_autostart.py
+  এটা তোমার নিজের Startup folder-এ ছোট্ট একটা launcher বসাবে
+  (admin লাগবে না)। Login-এ Jarvis পেছনে চালু হবে, browser নিজে
+  খুলবে না — দরকার হলে http://127.0.0.1:8765 খুললেই হবে।
+  বন্ধ করতে:  python scripts/setup_autostart.py --remove
+  আছে কিনা:   python scripts/setup_autostart.py --status
+
+Tray icon (ঘড়ির পাশে ছোট icon, menu: খোলো/Stop/Resume/বন্ধ):
+  Default-এ বন্ধ। চালু করতে config.json-এ যোগ করো:
+    "tray": {"enabled": true}
+  তারপর Jarvis আবার চালাও। Icon না এলে চিন্তা নেই — Jarvis এমনিতেই
+  চলবে, tray শুধু সুবিধার জন্য।
+
+Backup:
+  backup nao   বললেই config.json (PIN সহ), note/reminder/log-এর
+  database আর certs folder-এর copy যাবে:
+    Documents\JarvisBackup\<তারিখ_সময়>\
+  সাবধান: backup-এ তোমার PIN আর certificate-এর গোপন key আছে —
+  কাউকে পাঠিও না, GitHub বা cloud-এ তুলো না।
+  ফিরিয়ে আনতে (নতুন Windows/Jarvis-এ): backup থেকে config.json
+  আর certs folder jarvis folder-এ, jarvis.db data folder-এ বসিয়ে
+  Jarvis চালালেই আগের সব ফিরে আসবে।
+
+Phone-এর আসল বাংলা voice:
+  Phone থেকে command দিলে এখন উত্তর phone-এর নিজের বাংলা voice-এ
+  শোনার কথা (PC speaker চুপ থাকবে)। শর্ত: phone-এ local বাংলা
+  voice থাকতে হবে। Android-এ সাধারণত Google-এর বাংলা voice
+  download করা থাকলে চলে (Settings > Text-to-speech থেকে বাংলা
+  voice download করে নিতে পারো — একবারই)।
+  সতর্কতা: যেই voice internet দিয়ে কথা বলে (cloud voice), Jarvis
+  সেটা ব্যবহার করবে না — উত্তর-এর লেখা phone-এর বাইরে যেতে দেবে না।
+  Local বাংলা voice না থাকলে আগের মতো PC speaker-ই উত্তর বলবে।
+  বন্ধ করতে config.json-এ: "tts": {"phone_voice": false}
+  PC থেকে type করা command-এর উত্তর আগের মতোই PC-তে হবে।
 
 
-নিরাপত্তা আর privacy
----------------------
-- তোমার voice-এর recording PC-তে temp file হয়ে সঙ্গে সঙ্গে
-  মুছে যায়, কোথাও save থাকে না।
-- কথা বোঝা আর উত্তর বলা দুটোই PC-র ভেতরে। বাসার WiFi-র
-  বাইরে কিছু যায় না (একবারের download ছাড়া)।
-- Phone mode-এ PIN ছাড়া কেউ ঢুকতে পারবে না, ভুল PIN-এ
-  rate limit আছে। Router-এ কোনো port খোলা হয়নি, বাইরে
-  থেকে internet দিয়ে ঢোকার রাস্তা নেই।
-- সবুজ/হলুদ/লাল permission আগের মতোই: shutdown-এর মতো কাজে
-  voice দিলেও আগে confirm চাইবে, delete/password/payment block।
-- Emergency stop এখন মুখে বলা থামিয়েও দেয়।
+৪) বাইরে থেকে PC চালানো (Tailscale + RustDesk)
+-------------------------------------------------
+বাসায় PC চালু রেখে বাইরে থেকে phone দিয়ে Jarvis চালাতে আর পুরো
+PC-র screen দেখতে এই ব্যবস্থা। Router-এ কোনো port খুলতে হবে না —
+Tailscale তোমার PC আর phone-এর মধ্যে গোপন সুড়ঙ্গ (encrypted
+tunnel) বানায়, বাইরের কেউ ঢুকতে পারবে না।
+
+ধাপ ১ — Tailscale বসাও (free):
+  PC-তে:    winget install Tailscale.Tailscale
+            তারপর Tailscale app খুলে নিজের account দিয়ে login করো
+            (Google account দিয়েই হয়)।
+  Phone-এ:  Play Store থেকে Tailscale app বসিয়ে একই account দিয়ে
+            login করো, VPN চালু করো।
+  দুটো device একই account-এ থাকলেই ওরা পরস্পরকে দেখতে পাবে।
+  PC-র Tailscale ঠিকানা দেখতে PC-তে চালাও:  tailscale ip -4
+  (100. দিয়ে শুরু হওয়া ঠিকানা, যেমন 100.101.102.103)
+
+ধাপ ২ — বাইরে থেকে Jarvis panel:
+  Phone-এর browser-এ খোলো:  https://<PC-র Tailscale ঠিকানা>:8765
+  PIN আগেরটাই লাগবে। একটা ঝামেলা আছে: তোমার mkcert certificate
+  বানানো হয়েছিল বাসার WiFi ঠিকানার (192.168.1.103) জন্য, তাই
+  Tailscale ঠিকানায় browser "not private" সতর্কতা দেখাতে পারে আর
+  mic চলবে না। সমাধান — certificate আবার বানাও, এবার সব ঠিকানা
+  একসাথে দিয়ে (jarvis folder-এ, mkcert-এর পুরো ঠিকানা লাগতে পারে):
+    mkcert -cert-file certs/jarvis.pem -key-file certs/jarvis-key.pem 192.168.1.103 <Tailscale ঠিকানা> localhost 127.0.0.1
+  তারপর Jarvis বন্ধ করে আবার চালাও। Phone-এ CA আগেই বসানো আছে,
+  নতুন করে কিছু বসাতে হবে না। এরপর বাসায় WiFi ঠিকানায় আর বাইরে
+  Tailscale ঠিকানায় — দুই জায়গাতেই mic চলবে।
+
+ধাপ ৩ — পুরো PC-র screen (RustDesk):
+  PC-তে:    winget install RustDesk.RustDesk
+            RustDesk খুলে Settings > Security-তে
+            "Enable direct IP access" চালু করো, আর একটা শক্ত
+            permanent password বসাও।
+  Phone-এ:  Play Store থেকে RustDesk বসাও। ID-র জায়গায় PC-র
+            Tailscale ঠিকানা (100.x.x.x) লিখে connect করো,
+            password দিলেই পুরো desktop phone-এ আসবে।
+  এভাবে screen Tailscale সুড়ঙ্গ দিয়েই যাবে, RustDesk-এর server
+  ঘুরে নয়। AnyDesk/TeamViewer ব্যবহার কোরো না — ওদের server দিয়ে
+  screen যায়।
+
+নিরাপত্তার তালিকা (বাইরে থেকে চালানোর আগে):
+  [ ] Tailscale account-এ শক্ত password + 2-step verification
+  [ ] Jarvis-এর PIN শক্ত (1234 জাতীয় নয়), কাউকে বলো না
+  [ ] RustDesk-এর permanent password শক্ত, কারো সাথে share নয়
+  [ ] বাইরে যাওয়ার আগে PC lock করে যাও (Jarvis-কে "pc lock koro"
+      বললেও হবে) — Jarvis আর RustDesk lock অবস্থাতেও চলবে
+  [ ] Router-এ port forwarding কখনোই নয়
+  [ ] PC আর বাসার internet চালু থাকতে হবে; PC পুরো বন্ধ থাকলে
+      বাইরে থেকে চালু করা যাবে না (এটা আগেই ঠিক করা ছিল)
 
 
-এই phase-এ যা এখনো নেই
+৫) নিরাপত্তা আগের মতোই
 -------------------------
-- AI brain (Phase 3): এখন Jarvis শুধু শেখানো command বোঝে,
-  সাধারণ প্রশ্নের উত্তর পরে আসবে।
-- বাইরে থেকে চালানো (Tailscale + RustDesk): পরে আসবে। এখন
-  phone শুধু বাসার WiFi-তেই চলবে।
+সবুজ = সরাসরি হবে, হলুদ = আগে অনুমতি চাইবে (shutdown, timer,
+app বন্ধ, dev server, kaj sesh), লাল = কখনোই নয় (delete, format,
+password/OTP, payment/bKash/bank, registry)। Emergency Stop সব
+থামিয়ে দেয়। সব log শুধু তোমার PC-র data/jarvis.db-তে থাকে।
+Brain (AI) শুধু প্রশ্নের উত্তর দেয়, নিজে কোনো কাজ করে না।
+
+
+৬) সমস্যা হলে
+---------------
+- "project folder পেলাম না": config.json-এ projects-এ ওই project-এর
+  path ঠিক করো (আসল folder যেখানে আছে), Jarvis আবার চালাও।
+- "niconhub run koro"-তে terminal খুলে error: ওই project folder-এ
+  package.json আছে কিনা আর npm install করা আছে কিনা দেখো।
+- Reminder সময়মতো বললো না: Jarvis চালু ছিল তো? বন্ধ থাকলে চালু
+  হওয়ার সাথে সাথে বলে দেবে। PC sleep-এ থাকলে জাগার পর বলবে।
+- Volume ঠিকমতো বসলো না: একবার "volume 50 koro" আবার বলো; তবু
+  না হলে taskbar-এর speaker icon থেকে হাতে বসাও, আমাকে জানাও।
+- Phone-এ বাংলা voice আসছে না, PC বলছে: phone-এ local বাংলা
+  voice নেই/download করা নেই। Settings > Text-to-speech-এ বাংলা
+  voice download করো, তারপর Jarvis-এর page phone-এ আবার খোলো।
+- Auto-start-এ Jarvis চালু হচ্ছে না: python scripts/setup_autostart.py
+  --status দিয়ে দেখো launcher আছে কিনা; থাকলে ওই file double-click
+  করে দেখো error আসে কিনা।
+- Tray icon আসছে না: config-এ tray enabled true করে Jarvis আবার
+  চালাও; তবু না এলে বাদ দাও, Jarvis-এর কাজে কোনো ক্ষতি নেই।
+- বাইরে থেকে Jarvis খুলছে না: PC আর phone দুটোতেই Tailscale চালু
+  আছে কিনা, PC চালু আছে কিনা, ঠিকানা 100. দিয়ে শুরু কিনা দেখো।
+- আগের phase-এর সমস্যা (mic, PIN, brain): আগের নিয়মই — Jarvis
+  আবার চালু, একই WiFi, brain test দিয়ে দেখো Ollama চলছে কিনা।
