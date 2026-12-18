@@ -1,6 +1,6 @@
 {
   "ai": {
-    "enabled": true,
+    "enabled": false,
     "history_turns": 6,
     "keep_alive": "30m",
     "max_tokens": 220,
