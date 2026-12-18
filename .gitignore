@@ -1,0 +1,16 @@
+# Local-only files: never push these to GitHub.
+# config.json holds your phone-mode PIN; copy config.example.json
+# to config.json on a fresh clone and set your own PIN there.
+config.json
+
+# Notes + command log database
+data/
+
+# HTTPS certificate + private key (mkcert)
+certs/
+*.pem
+*.key
+
+# Python cache
+__pycache__/
+*.pyc
