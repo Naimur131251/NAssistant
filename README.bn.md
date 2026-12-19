@@ -29,10 +29,6 @@ project খোলে, volume নিয়ন্ত্রণ করে, screensho
 শুধু দুই জায়গায় লাগে: setup-এর সময় একবারের download, আর তুমি
 command দিয়ে যে website খুলতে বলো।
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="NAssistant clean chatbot interface" width="760">
-</p>
-
 ## নিরাপদ কিনা?
 
 **হ্যাঁ — ভয় ছাড়া ব্যবহার করতে পারো।** NAssistant তোমার নিজের PC-র
@@ -81,58 +77,107 @@ data কোথায় থাকে, কীভাবে পুরোপুর�
 - 🌍 **ঐচ্ছিক বাইরে থেকে access** — Tailscale tunnel + RustDesk
   direct IP, router port forwarding ছাড়াই
 
-## শুরু করো (Windows, ~৫ মিনিট)
+## পুরো ব্যবহারের guide (ধাপে ধাপে)
 
-1. **Python 3.10+ install করো** [python.org](https://www.python.org)
-   থেকে, যদি না থাকে — install-এর সময় **"Add python.exe to PATH"**
-   tick দাও।
-2. **NAssistant download করো** — GitHub-এ **Code → Download ZIP**
-   চেপে যেকোনো জায়গায় unzip করো (যেমন `Documents\NAssistant`)।
-   অথবা clone করো:
-   `git clone https://github.com/Naimur131251/NAssistant.git`
-3. Folder-এর ভিতরে **`setup.bat` double-click করো**। সে Python
-   যাচাই করে, তোমার `config.json` বানায়, voice package install করে,
-   **Desktop-এ NAssistant icon** বসায়, আর phone voice mode চাও কিনা
-   জিজ্ঞেস করে। আবার চালানো নিরাপদ; তোমার setting কখনো মুছবে না।
-4. **Desktop-এর NAssistant icon double-click করো।** Browser-এ
-   <http://127.0.0.1:8765> খুলবে। `help` লেখো, বা চেষ্টা করো
-   `chrome kholo`, `somoy koto`, `ram koto free`।
+### ১. Python install করো
 
-ব্যস — লেখা command সঙ্গে সঙ্গে চলবে, পুরোপুরি offline।
+[python.org/downloads](https://www.python.org/downloads/) থেকে
+Python 3.10 বা তার নতুন version download করে installer চালাও।
+Installer-এর প্রথম screen-এ **"Add python.exe to PATH"** tick দাও,
+তারপর **Install Now** চাপো। Python আগে থেকে থাকলে terminal-এ
+যাচাই করো: `py --version`।
 
-### Interface
+### ২. NAssistant download করো
 
-সবকিছু **এক page-এই** থাকে — scroll করা লাগে না। Animated logo আর
-নাম উপরে, conversation মাঝখানে, input bar (mic + send) নিচে আটকানো।
+- **ZIP (সবচেয়ে সহজ):** GitHub repo page-এ সবুজ **Code** button →
+  **Download ZIP**, তারপর যেকোনো জায়গায় unzip করো, যেমন
+  `Documents\NAssistant`।
+- **অথবা clone করো:**
+  `git clone https://github.com/Naimur131251/NAssistant.git`
 
-- **☰ menu popup** — quick command, সাম্প্রতিক log, Safety,
-  Voice test, Resume আর Emergency Stop
+### ৩. Setup চালাও
+
+Folder-এর ভিতরে **`setup.bat` double-click করো**। সে Python যাচাই
+করে, তোমার `config.json` বানায়, voice package (faster-whisper)
+install করে, **Desktop-এ NAssistant icon** বসায়, আর phone voice
+mode চাও কিনা জিজ্ঞেস করে। যেকোনো সময় আবার চালানো নিরাপদ; তোমার
+setting, PIN বা note কখনো মুছবে না।
+
+### ৪. NAssistant চালু করো
+
+**Desktop-এর NAssistant icon double-click করো।** Browser-এ
+<http://127.0.0.1:8765> খুলবে। প্রথমবার একটা safety popup আসবে —
+NAssistant কী পারে আর কী পারে না বুঝিয়ে দেবে, পড়ে
+**"বুঝেছি"** চাপো।
+
+প্রথম command গুলো চেষ্টা করো (লেখো, বা ☰ menu থেকে quick command
+চাপো):
+
+```text
+help
+chrome kholo
+somoy koto
+ram koto free
+note rakho kalke deploy
+volume 50 koro
+```
+
+NAssistant বন্ধ করতে তার terminal window বন্ধ করো বা ওখানে
+**Ctrl+C** চাপো। আবার চালু করা মানে শুধু Desktop icon।
+
+### ৫. Interface
+
+সবকিছু **এক page-এই** থাকে — scroll করা লাগে না। Animated logo
+আর নাম উপরে, conversation মাঝখানে, input bar (mic + send) নিচে
+আটকানো।
+
+- **☰ menu popup** (কোণে) — quick command, সাম্প্রতিক log, Safety,
+  Voice test, Resume আর ⛔ Emergency Stop
 - **⚙️ settings popup** — 🌐 language toggle (বাংলা ↔ English) আর
   ☀️ Light / 🌙 Dark theme
 - তোমার language/theme পছন্দ `config.json`-এ save থাকে
   (`ui.language` / `ui.theme`), তাই PC আর phone সবসময় একই দেখায়।
   Interface যেই ভাষাতেই থাকুক, command বাংলা, Banglish আর
   English — তিনটাতেই চলে।
+- **Emergency Stop** (☰ menu) সঙ্গে সঙ্গে সব থামিয়ে দেয়; আবার
+  চালু করতে `resume` লেখো বা Resume চাপো।
 
-## Phone voice mode (ঐচ্ছিক)
+### ৬. Phone voice mode (ঐচ্ছিক)
 
-একই WiFi-তে থাকা phone থেকে কথা বলে command দাও। `setup.bat` আবার
-চালিয়ে phone-এর প্রশ্নে **y** উত্তর দাও (অথবা চালাও
-`py scripts\setup_wizard.py`)। Wizard তোমার নাম জিজ্ঞেস করে, PIN
-বসায়, PC-র WiFi address খুঁজে বের করে, mkcert install করে, local
-HTTPS certificate বানায়, আর phone-এ সেটা trust করার exact ধাপ
-ছাপিয়ে দেয় (একবারের কাজ)।
+একই WiFi-তে থাকা phone থেকে কথা বলে command দাও:
 
-তারপর phone-এ `https://<তোমার-pc-ip>:8765` খোলো, PIN দাও, mic
-allow করো, mic button চেপে কথা বলো — কথা বলার সময় equalizer bar
-গুলো তোমার গলা অনুযায়ী নড়বে। উত্তর phone-এর local বাংলা voice-এ
-শোনা যেতে পারে; cloud voice কখনো ব্যবহার হয় না, তাই উত্তরের লেখা
-phone ছেড়ে কোথাও যায় না।
+1. `setup.bat` আবার চালিয়ে phone-এর প্রশ্নে **y** উত্তর দাও
+   (অথবা চালাও `py scripts\setup_wizard.py`)।
+2. Wizard তোমার নাম জিজ্ঞেস করে, **PIN** বসাতে দেয় (বা বানিয়ে
+   দেয় — লিখে রাখো), PC-র WiFi address খুঁজে বের করে, mkcert
+   install করে, আর `certs\` folder-এ local HTTPS certificate
+   বানায়।
+3. **`rootCA.pem`** file-টা phone-এ পাঠাও (wizard বলে দেবে কোথায়
+   আছে)। ⚠️ `rootCA-key.pem` কখনো কাউকে পাঠাবে না — ওটা private
+   key, শুধু তোমার PC-তেই থাকবে।
+4. Android phone-এ CA certificate install করো:
+   **Settings → search `credentials` → Encryption & credentials →
+   Install from storage → CA certificate → Install anyway** →
+   `rootCA.pem` বেছে নাও। **"Installed for VPN and apps"** লেখা
+   আসতে হবে। শুধু Wi-Fi-র জন্য install করলে হবে **না** — mic
+   বন্ধই থেকে যাবে।
+5. NAssistant restart করো। Windows Firewall জিজ্ঞেস করলে
+   **Private networks only** allow করো (Public-এর tick তুলে দাও)।
+6. Phone-এ (একই WiFi) `https://<তোমার-pc-ip>:8765` খোলো —
+   wizard exact address-টা ছাপিয়ে দেয়। PIN দাও, mic allow করো,
+   mic button চেপে কথা বলো। কথা বলার সময় equalizer bar গুলো
+   তোমার গলা অনুযায়ী নড়বে। উত্তর phone-এর local বাংলা voice-এ
+   শোনা যেতে পারে; cloud voice কখনো ব্যবহার হয় না, তাই উত্তরের
+   লেখা phone ছেড়ে কোথাও যায় না।
 
-HTTPS + PIN কেন? Browser শুধু secure page-এই mic allow করে, আর PIN
-তোমার WiFi-র বাকি সবাইকে তোমার PC থেকে দূরে রাখে।
+HTTPS + PIN কেন? Browser শুধু secure page-এই mic allow করে, আর
+PIN তোমার WiFi-র বাকি সবাইকে তোমার PC থেকে দূরে রাখে।
+
+আটকে গেলে নিচের [সমস্যা হলে](#সমস্যা-হলে) অংশটা দেখো।
 
 ## Command (উদাহরণ — বাংলা / Banglish / English সব চলে)
+
+
 
 | কাজ | উদাহরণ |
 |---|---|
@@ -193,15 +238,120 @@ model-এর বাংলা নিখুঁত না। Default বন্ধ �
 
 ## বাইরে থেকে access (ঐচ্ছিক, advanced)
 
-PC বাসায় চালু রেখে গেলে যেকোনো জায়গা থেকে NAssistant-এ ঢুকতে পারো:
-PC + phone দুটোতেই [Tailscale](https://tailscale.com) install করো
-(একই account বা auth key), mkcert certificate আবার বানাও Tailscale
-`100.x` address সহ, আর PIN দিয়ে `https://<tailscale-ip>:8765`
-খোলো। পুরো desktop-এর জন্য একই Tailscale tunnel-এর উপর RustDesk
-direct-IP যোগ করো। Router port forwarding কখনোই না।
-পুরো বাংলা guide [NOTE.txt](NOTE.txt)-তে আছে।
+PC বাসায় চালু রেখে গেলে যেকোনো জায়গা থেকে NAssistant-এ ঢুকতে
+পারো। দুটো free tool দিয়ে হয়: **Tailscale** তোমার phone আর
+PC-র মধ্যে private encrypted tunnel বানায় (রাস্তাটা), আর
+**RustDesk** ওই tunnel-এর উপর পুরো desktop দেখায় (ঐচ্ছিক)।
+Router port forwarding কখনোই না।
+
+> ⚠️ বাইরে যাওয়ার আগে: PC চালু, NAssistant চলছে, PC আর phone
+> **দুটোতেই** Tailscale Connected, আর PC-র **sleep বন্ধ**
+> (Settings → System → Power → Sleep → Never) — ঘুমন্ত PC-তে
+> ঢোকা যায় না।
+
+### ধাপ ১ — PC-তে Tailscale install করো
+
+- Download: **[tailscale.com/download/windows](https://tailscale.com/download/windows)**
+- অথবা terminal-এ winget দিয়ে:
+
+```bat
+winget install Tailscale.Tailscale
+```
+
+System tray থেকে Tailscale খুলে log in করো (Google/GitHub/email)।
+শক্ত password + 2-step verification রাখো — এই account-টাই তোমার
+PC-র চাবি।
+
+### ধাপ ২ — Phone-এ Tailscale install করো
+
+- Android: **[Google Play-তে Tailscale](https://play.google.com/store/apps/details?id=com.tailscale.ipn)**
+  (অথবা [tailscale.com/download/android](https://tailscale.com/download/android))
+- iPhone: App Store-এ **Tailscale** search করো।
+
+PC-র **একই account** দিয়ে log in করো, VPN permission allow করো,
+আর **Connect** চাপো। (Phone-এ ওই account না থাকলে Tailscale
+admin console থেকে **auth key** বানানো যায় — Settings → Keys →
+Generate auth key — তারপর phone app-এ "Use an auth key" ব্যবহার
+করো। ওই key কখনো share বা screenshot করো না।)
+
+### ধাপ ৩ — PC-র Tailscale IP খুঁজে বের করো
+
+Tailscale app-এ (phone বা PC tray) তোমার PC-র address দেখাবে,
+যেমন `100.x.x.x`। এটাই তার private tunnel address — বাসার
+`192.168.x.x` WiFi address-এর মতো না, এটা যেকোনো জায়গা থেকে
+কাজ করে।
+
+### ধাপ ৪ — Tailscale IP-র জন্য HTTPS certificate আবার বানাও
+
+Phone voice-এর জন্য HTTPS লাগে, তাই certificate-এ Tailscale
+IP-টা থাকতে হবে। NAssistant folder-এর ভিতরে terminal-এ:
+
+```bat
+cd certs
+mkcert -cert-file jarvis.pem -key-file jarvis-key.pem 192.168.1.103 100.x.x.x localhost 127.0.0.1
+cd ..
+```
+
+`192.168.1.103`-এর জায়গায় তোমার PC-র WiFi IP আর `100.x.x.x`-এর
+জায়গায় PC-র Tailscale IP বসাও। `mkcert` not recognized হলে
+wizard ওটা winget দিয়ে install করেছে — পুরো path ব্যবহার করো:
+`%LOCALAPPDATA%\Microsoft\WinGet\Packages\FiloSottile.mkcert_...\mkcert.exe`।
+তারপর NAssistant restart করো। (Phone mode setup-এর সময় phone
+ইতিমধ্যে CA trust করে ফেলেছে, তাই phone-এ নতুন কিছু করতে হবে না।)
+
+### ধাপ ৫ — বাইরে থেকে NAssistant খোলো
+
+Phone-এর WiFi বন্ধ করো (mobile data), Tailscale **Connected**
+আছে কিনা দেখো, তারপর phone browser-এ খোলো:
+
+```text
+https://100.x.x.x:8765
+```
+
+PIN দিয়ে আগের মতোই কথা বলো বা লেখো। বাসার চেয়ে একটু ধীর
+লাগতে পারে — ওটা mobile data-র latency; লেখা command সবচেয়ে
+দ্রুত।
+
+### ধাপ ৬ — RustDesk দিয়ে পুরো desktop (ঐচ্ছিক)
+
+RustDesk **শুধু official জায়গা থেকে** download করো:
+
+- **Windows:** [rustdesk.com/download](https://rustdesk.com/download)
+  অথবা [official GitHub releases](https://github.com/rustdesk/rustdesk/releases)
+  (Windows x86_64 `.exe`; **Install** চাপো যাতে PC-র সাথে চালু হয়)
+- **Android:** RustDesk **Google Play-তে নেই** (scam-এর কারণে
+  তারা নিজেরাই সরিয়ে নিয়েছে) — ⚠️ Play Store-এর নকল
+  "RustDesk" copy গুলো এড়িয়ে চলো। Official app নাও
+  [F-Droid](https://f-droid.org/packages/com.carriez.flutter_hbb/)
+  থেকে অথবা
+  [official GitHub releases](https://github.com/rustdesk/rustdesk/releases)
+  থেকে (universal APK; একবার install-এর অনুমতি দিতে হবে)।
+
+তারপর Tailscale-এর উপর private direct access-এর জন্য setup করো:
+
+1. PC-তে RustDesk খোলো → **Settings → Security** →
+   **Enable direct IP access** tick দাও (port `21118`) →
+   **Apply**। Settings locked থাকলে আগে unlock icon চেপে
+   Windows prompt allow করো।
+2. একই Security page-এ **Set permanent password** — শক্ত একটা
+   password দাও, গোপন রাখো।
+3. Phone-এ **Tailscale Connected** আছে কিনা দেখে RustDesk খোলো,
+   আর এই address-টা দাও (PC-র Tailscale IP + port):
+
+```text
+100.x.x.x:21118
+```
+
+4. Permanent password দাও — এখন যেকোনো জায়গা থেকে পুরো
+   desktop দেখতে আর চালাতে পারবে, আর screen যাবে শুধু তোমার
+   private Tailscale tunnel দিয়ে, RustDesk-এর public server
+   দিয়ে না।
+
+পুরো বাংলা guide [NOTE.txt](NOTE.txt)-তেও আছে।
 
 ## যা যা লাগবে
+
+
 
 - Windows 10/11
 - Python 3.10+ (python.org, "Add to PATH" tick সহ)

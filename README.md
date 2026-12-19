@@ -29,10 +29,6 @@ optional AI brain is a small local model through Ollama. The only internet
 touches are one-time downloads during setup and websites *you* command
 NAssistant to open.
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="NAssistant clean chatbot interface" width="760">
-</p>
-
 ## Is it safe?
 
 **Yes — use it without fear.** NAssistant lives inside your own PC,
@@ -79,56 +75,103 @@ do, where your data lives, and how to remove it completely.
 - 🌍 **Optional remote access** — Tailscale tunnel + RustDesk direct IP,
   no router port forwarding
 
-## Quick Start (Windows, ~5 minutes)
+## Full usage guide (step by step)
 
-1. **Install Python 3.10+** from [python.org](https://www.python.org)
-   if you don't have it — tick **"Add python.exe to PATH"** during install.
-2. **Download NAssistant** — on GitHub click **Code → Download ZIP** and
-   unzip it anywhere (e.g. `Documents\NAssistant`). Or clone:
-   `git clone https://github.com/Naimur131251/NAssistant.git`
-3. **Double-click `setup.bat`** inside the folder. It checks Python,
-   creates your `config.json`, installs the voice package, puts an
-   **NAssistant icon on your Desktop**, and asks if you want phone voice
-   mode. Safe to re-run; it never overwrites your settings.
-4. **Double-click the Desktop NAssistant icon.** Your browser opens
-   <http://127.0.0.1:8765>. Type `help`, or try `chrome kholo`,
-   `somoy koto`, `ram koto free`.
+### 1. Install Python
 
-That's it — typed commands work immediately, fully offline.
+Download Python 3.10 or newer from
+[python.org/downloads](https://www.python.org/downloads/) and run the
+installer. On the first installer screen, tick
+**"Add python.exe to PATH"**, then click **Install Now**.
+Already have Python? Check in a terminal: `py --version`.
 
-### The interface
+### 2. Download NAssistant
+
+- **ZIP (easiest):** on the GitHub repo page click the green **Code**
+  button → **Download ZIP**, then unzip it anywhere, for example
+  `Documents\NAssistant`.
+- **Or clone:** `git clone https://github.com/Naimur131251/NAssistant.git`
+
+### 3. Run setup
+
+Double-click **`setup.bat`** inside the folder. It checks Python,
+creates your `config.json`, installs the voice package
+(faster-whisper), puts an **NAssistant icon on your Desktop**, and asks
+whether you want phone voice mode. It is safe to re-run any time; it
+never overwrites your settings, PIN or notes.
+
+### 4. Start NAssistant
+
+Double-click the **Desktop NAssistant icon**. Your browser opens
+<http://127.0.0.1:8765>. First time, a safety popup explains what
+NAssistant can and cannot do — read it and tap **"Got it"**.
+
+Try your first commands (type them, or tap a quick command in the
+☰ menu):
+
+```text
+help
+chrome kholo
+somoy koto
+ram koto free
+note rakho kalke deploy
+volume 50 koro
+```
+
+To stop NAssistant, close its terminal window or press **Ctrl+C** in it.
+Starting it again is just the Desktop icon.
+
+### 5. The interface
 
 Everything fits on **one page** — no scrolling. The animated logo and
-name sit at the top, the conversation flows in the middle, and the input
-bar (mic + send) stays pinned at the bottom.
+name sit at the top, the conversation flows in the middle, and the
+input bar (mic + send) stays pinned at the bottom.
 
-- **☰ menu popup** — quick commands, recent log, Safety, Voice test,
-  Resume and Emergency Stop
+- **☰ menu popup** (top corner) — quick commands, recent log, Safety,
+  Voice test, Resume and ⛔ Emergency Stop
 - **⚙️ settings popup** — 🌐 language toggle (বাংলা ↔ English) and
   ☀️ Light / 🌙 Dark theme
 - Your language/theme choice is saved in `config.json`
   (`ui.language` / `ui.theme`), so PC and phone always match. Commands
   work in Bangla, Banglish and English whatever the interface language.
+- **Emergency Stop** (☰ menu) pauses everything instantly; type
+  `resume` or tap Resume to start again.
 
-## Phone voice mode (optional)
+### 6. Phone voice mode (optional)
 
-Speak commands from your phone on the same WiFi. Run `setup.bat` again
-and answer **y** to the phone question (or run
-`py scripts\setup_wizard.py`). The wizard asks your name, sets a PIN,
-detects your PC's WiFi address, installs mkcert, creates a local HTTPS
-certificate, and prints the exact steps to trust it on your phone
-(one-time).
+Speak commands from your phone on the same WiFi:
 
-Then open `https://<your-pc-ip>:8765` on the phone, enter the PIN,
-allow the mic, tap the mic button and talk — the equalizer bars move
-with your voice while you speak. Replies can be spoken by your phone's
-local Bengali voice when available; cloud voices are never used, so
-reply text never leaves your phone.
+1. Run `setup.bat` again and answer **y** to the phone question
+   (or run `py scripts\setup_wizard.py`).
+2. The wizard asks your name, lets you set a **PIN** (or generates
+   one — write it down), detects your PC's WiFi address, installs
+   mkcert, and creates a local HTTPS certificate in `certs\`.
+3. Send **`rootCA.pem`** to your phone (the wizard prints where it
+   is). ⚠️ Never send `rootCA-key.pem` to anyone — that file is the
+   private key and stays on your PC.
+4. On the Android phone, install the CA certificate:
+   **Settings → search `credentials` → Encryption & credentials →
+   Install from storage → CA certificate → Install anyway** →
+   choose `rootCA.pem`. It must say **"Installed for VPN and apps"**.
+   Installing it only for Wi-Fi is **not** enough — the mic will stay
+   blocked.
+5. Restart NAssistant. If Windows Firewall asks, allow
+   **Private networks only** (uncheck Public).
+6. On the phone (same WiFi) open `https://<your-pc-ip>:8765` — the
+   wizard prints the exact address. Enter your PIN, allow the mic,
+   tap the mic button and talk. While you speak, the equalizer bars
+   move with your voice. Replies can be spoken by your phone's local
+   Bengali voice when available; cloud voices are never used, so reply
+   text never leaves your phone.
 
 Why HTTPS + PIN? Browsers only allow the microphone on secure pages,
 and the PIN keeps everyone else on your WiFi out of your PC.
 
+Stuck? See [Troubleshooting](#troubleshooting) below.
+
 ## Commands (examples — Bangla / Banglish / English all work)
+
+
 
 | Task | Example |
 |---|---|
@@ -188,15 +231,116 @@ anytime. Known commands never go to the brain — they run directly.
 
 ## Remote access from outside (optional, advanced)
 
-With your PC left on at home you can reach NAssistant from anywhere:
-install [Tailscale](https://tailscale.com) on PC + phone (same account
-or an auth key), re-issue the mkcert certificate including your
-Tailscale `100.x` address, and open `https://<tailscale-ip>:8765` with
-your PIN. For the full desktop, add RustDesk with direct-IP access
-over the same Tailscale tunnel. No router port forwarding, ever.
+With your PC left on at home you can reach NAssistant from anywhere.
+Two free tools do this: **Tailscale** makes a private encrypted
+tunnel between your phone and PC (the road), and **RustDesk** shows
+your full desktop over that tunnel (optional). No router port
+forwarding, ever.
+
+> ⚠️ Before going out: PC on, NAssistant running, Tailscale connected
+> on **both** PC and phone, and PC **sleep turned off**
+> (Settings → System → Power → Sleep → Never) — a sleeping PC cannot
+> be reached.
+
+### Step 1 — Install Tailscale on the PC
+
+- Download: **[tailscale.com/download/windows](https://tailscale.com/download/windows)**
+- Or with winget in a terminal:
+
+```bat
+winget install Tailscale.Tailscale
+```
+
+Open Tailscale from the system tray and log in (Google/GitHub/email).
+Use a strong account password + 2-step verification — this account is
+the key to your PC.
+
+### Step 2 — Install Tailscale on the phone
+
+- Android: **[Tailscale on Google Play](https://play.google.com/store/apps/details?id=com.tailscale.ipn)**
+  (or [tailscale.com/download/android](https://tailscale.com/download/android))
+- iPhone: search **Tailscale** in the App Store.
+
+Log in with the **same account** as the PC, allow the VPN permission,
+and tap **Connect**. (No account on the phone? In the Tailscale admin
+console you can generate an **auth key** — Settings → Keys → Generate
+auth key — and use "Use an auth key" in the phone app instead. Never
+share that key or screenshot it.)
+
+### Step 3 — Find your PC's Tailscale IP
+
+In the Tailscale app (phone or PC tray) your PC shows an address like
+`100.x.x.x`. That is its private tunnel address — it works from
+anywhere, unlike your home `192.168.x.x` WiFi address.
+
+### Step 4 — Re-issue the HTTPS certificate for the Tailscale IP
+
+Phone voice needs HTTPS, so the certificate must include the
+Tailscale IP. In a terminal inside your NAssistant folder:
+
+```bat
+cd certs
+mkcert -cert-file jarvis.pem -key-file jarvis-key.pem 192.168.1.103 100.x.x.x localhost 127.0.0.1
+cd ..
+```
+
+Replace `192.168.1.103` with your PC's WiFi IP and `100.x.x.x` with
+your PC's Tailscale IP. If `mkcert` is not recognized, the wizard
+installed it via winget — use its full path under
+`%LOCALAPPDATA%\Microsoft\WinGet\Packages\FiloSottile.mkcert_...\mkcert.exe`.
+Then restart NAssistant. (Your phone already trusts the CA from the
+phone-mode setup, so no new phone step is needed.)
+
+### Step 5 — Open NAssistant from outside
+
+Turn phone WiFi off (mobile data), make sure Tailscale shows
+**Connected**, then open in the phone browser:
+
+```text
+https://100.x.x.x:8765
+```
+
+Enter your PIN and talk or type as usual. It may feel slower than at
+home — that is mobile-data latency; typed commands are fastest.
+
+### Step 6 — Full desktop with RustDesk (optional)
+
+Download RustDesk **only from official sources**:
+
+- **Windows:** [rustdesk.com/download](https://rustdesk.com/download)
+  or the [official GitHub releases](https://github.com/rustdesk/rustdesk/releases)
+  (Windows x86_64 `.exe`; click **Install** so it starts with the PC)
+- **Android:** RustDesk is **not on Google Play** (they removed it
+  because of scams) — ⚠️ ignore fake "RustDesk" copies in the Play
+  Store. Get the official app from
+  [F-Droid](https://f-droid.org/packages/com.carriez.flutter_hbb/) or
+  the [official GitHub releases](https://github.com/rustdesk/rustdesk/releases)
+  (universal APK; allow install from this source once).
+
+Then set it up for private direct access over Tailscale:
+
+1. On the PC open RustDesk → **Settings → Security** → tick
+   **Enable direct IP access** (port `21118`) → **Apply**. If settings
+   are locked, click the unlock icon first and allow the Windows
+   prompt.
+2. In the same Security page, **Set permanent password** — choose a
+   strong one and keep it secret.
+3. On the phone, make sure **Tailscale is Connected**, open RustDesk,
+   and enter this address (your PC's Tailscale IP + port):
+
+```text
+100.x.x.x:21118
+```
+
+4. Enter the permanent password — you now see and control your full
+   desktop from anywhere, with the screen travelling only through
+   your private Tailscale tunnel, not RustDesk's public servers.
+
 Full Bangla guide in [NOTE.txt](NOTE.txt).
 
 ## Requirements
+
+
 
 - Windows 10/11
 - Python 3.10+ (python.org, "Add to PATH" ticked)
