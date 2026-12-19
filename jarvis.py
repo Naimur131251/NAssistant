@@ -210,6 +210,14 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
     config = config or core.config
     limiter = pin_limiter or PinLimiter()
     ui_html = (BASE_DIR / "ui.html").read_bytes()
+    # Coder's exact N logo, served as-is (header + favicon in ui.html).
+    logo_files = {}
+    for _name, _ctype in (("logo.png", "image/png"),
+                          ("logo.svg", "image/svg+xml"),
+                          ("logo-animated.svg", "image/svg+xml")):
+        _path = BASE_DIR / _name
+        if _path.exists():
+            logo_files["/" + _name] = (_path.read_bytes(), _ctype)
     max_audio = int(config.get("voice", {}).get("max_audio_mb", 10)) * 1024 * 1024
 
     class Handler(BaseHTTPRequestHandler):
@@ -275,6 +283,14 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                 self.send_header("Content-Length", str(len(ui_html)))
                 self.end_headers()
                 self.wfile.write(ui_html)
+            elif parsed.path in logo_files:
+                body, ctype = logo_files[parsed.path]
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(body)
             elif parsed.path.startswith("/api/"):
                 if not self._authorized():
                     return
