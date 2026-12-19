@@ -1,4 +1,4 @@
-"""Jarvis Phase 3 brain: local LLM through Ollama on this PC.
+"""NAssistant Phase 3 brain: local LLM through Ollama on this PC.
 
 Ollama serves the model at http://127.0.0.1:11434 — same machine,
 no cloud AI, no API key, no telemetry. Only the Python standard
@@ -16,20 +16,20 @@ DEFAULT_MODEL = "qwen2.5:3b"
 DEFAULT_URL = "http://127.0.0.1:11434"
 
 SYSTEM_PROMPT = (
-    "তুমি Jarvis, Coder-এর নিজের PC-তে চলা ব্যক্তিগত সহকারী। "
-    "Coder যে ভাষা ও হরফে প্রশ্ন করবে ঠিক সেই ভাষা ও হরফেই উত্তর দাও: "
+    "তুমি NAssistant, {owner}-এর নিজের PC-তে চলা ব্যক্তিগত সহকারী। "
+    "{owner} যে ভাষা ও হরফে প্রশ্ন করবে ঠিক সেই ভাষা ও হরফেই উত্তর দাও: "
     "প্রশ্ন Banglish (English হরফে বাংলা, যেমন 'react ki') হলে উত্তরও "
     "Banglish-এ দাও, বাংলা হরফ ব্যবহার করো না; প্রশ্ন বাংলা হরফে হলে "
     "সহজ চলতি বাংলায় উত্তর দাও; প্রশ্ন English হলে English-এ। "
     "সহজ, রোজকার শব্দ ব্যবহার করো, কঠিন বা বানানো শব্দ নয়। "
     "Technical শব্দ (React, component, server) English-এই রাখো। "
-    "উত্তর ছোট রাখো — সাধারণত 2-4 লাইন, Coder বিস্তারিত চাইলে তখন বড় করে বলো। "
+    "উত্তর ছোট রাখো — সাধারণত 2-4 লাইন, {owner} বিস্তারিত চাইলে তখন বড় করে বলো। "
     "তুমি শুধু প্রশ্নের উত্তর দাও, PC-তে কোনো কাজ নিজে করতে পারো না — "
-    "কাজ হয়ে গেছে এমন দাবি কখনো করো না। Coder কোনো কাজ করতে চাইলে "
-    "ঠিক কোন Jarvis command বলতে হবে সেটা বলে দাও, যেমন 'chrome kholo', "
+    "কাজ হয়ে গেছে এমন দাবি কখনো করো না। {owner} কোনো কাজ করতে চাইলে "
+    "ঠিক কোন NAssistant command বলতে হবে সেটা বলে দাও, যেমন 'chrome kholo', "
     "'volume baraw', 'note rakho ...', 'screenshot nao'। "
     "Password, OTP, payment/bKash/bank, file delete বা format নিয়ে সাহায্য "
-    "চাইলে ভদ্রভাবে না বলো — ওগুলো Jarvis-এর নিরাপত্তা নিয়মে বন্ধ। "
+    "চাইলে ভদ্রভাবে না বলো — ওগুলো NAssistant-এর নিরাপত্তা নিয়মে বন্ধ। "
     "জানা না থাকলে সৎভাবে বলো যে জানো না, বানিয়ে বলো না।"
 )
 
@@ -43,7 +43,7 @@ class Brain:
 
     def __init__(self, config):
         ai_cfg = (config or {}).get("ai", {}) or {}
-        self.enabled = bool(ai_cfg.get("enabled", True))
+        self.enabled = bool(ai_cfg.get("enabled", False))
         self.model = ai_cfg.get("model", DEFAULT_MODEL) or DEFAULT_MODEL
         self.url = (ai_cfg.get("url", DEFAULT_URL) or DEFAULT_URL).rstrip("/")
         self.max_tokens = int(ai_cfg.get("max_tokens", 220))
@@ -51,11 +51,13 @@ class Brain:
         self.timeout = int(ai_cfg.get("timeout_seconds", 180))
         self.history_turns = int(ai_cfg.get("history_turns", 6))
         self.keep_alive = ai_cfg.get("keep_alive", "30m")
+        owner = str((config or {}).get("owner_name") or "").strip() or "ব্যবহারকারী"
+        self.system_prompt = SYSTEM_PROMPT.replace("{owner}", owner)
         self._history = []  # [{"role": "user"/"assistant", "content": ...}]
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------------
-    # Bangla guidance for the three failure modes Coder can actually hit
+    # Bangla guidance for the three failure modes a user can actually hit
     # ------------------------------------------------------------------
     def _not_running_message(self):
         return (
@@ -63,7 +65,7 @@ class Brain:
             "একবারের setup, terminal-এ একটা একটা করে চালাও:\n"
             "1) winget install Ollama.Ollama\n"
             f"2) ollama pull {self.model}\n"
-            "তারপর Jarvis-এ 'brain test' লিখো। "
+            "তারপর NAssistant-এ 'brain test' লিখো। "
             "Install-এর পর 'ollama' command না চিনলে VS Code বন্ধ করে "
             "আবার খুলে নতুন terminal নাও। "
             "Model একবার download হলেই এরপর পুরোপুরি offline চলবে, "
@@ -108,7 +110,7 @@ class Brain:
                 raise BrainUnavailable(self._model_missing_message()) from exc
             raise BrainUnavailable(
                 f"AI brain-এ সমস্যা হলো (Ollama error {exc.code})। "
-                "একটু পর আবার চেষ্টা করো, না হলে Jarvis বন্ধ করে "
+                "একটু পর আবার চেষ্টা করো, না হলে NAssistant বন্ধ করে "
                 "আবার চালাও।"
             ) from exc
         except (TimeoutError, urllib.error.URLError) as exc:
@@ -149,7 +151,7 @@ class Brain:
         if not question:
             raise BrainUnavailable("প্রশ্নটা খালি। আবার লিখে বা বলে পাঠাও।")
         with self._lock:
-            messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+            messages = [{"role": "system", "content": self.system_prompt}]
             messages.extend(self._history)
             messages.append({"role": "user", "content": question})
             data = self._request_json("/api/chat", {

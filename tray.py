@@ -1,9 +1,9 @@
-"""Optional Windows tray icon for Jarvis (Phase 5), stdlib ctypes only.
+"""Optional Windows tray icon for NAssistant (Phase 5), stdlib ctypes only.
 
 Off by default (config tray.enabled). Everything is guarded: any
-failure returns False and Jarvis keeps running without a tray icon.
-Menu: Open Jarvis / Emergency Stop / Resume / Exit Jarvis.
-Exit stops the whole Jarvis process (same as Ctrl+C in its window).
+failure returns False and NAssistant keeps running without a tray icon.
+Menu: Open NAssistant / Emergency Stop / Resume / Exit NAssistant.
+Exit stops the whole NAssistant process (same as Ctrl+C in its window).
 """
 import ctypes
 import os
@@ -78,7 +78,7 @@ def _tray_loop(core, url):
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
         nid.uCallbackMessage = WM_TRAY
         nid.hIcon = user32.LoadIconW(None, ctypes.c_void_p(IDI_APPLICATION))
-        nid.szTip = "Jarvis — Coder-এর assistant"
+        nid.szTip = "NAssistant — তোমার নিজের assistant"
         if not shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)):
             return
 
@@ -101,14 +101,14 @@ def _tray_loop(core, url):
                         webbrowser.open(url)
                     elif event == WM_RBUTTONUP:
                         menu = user32.CreatePopupMenu()
-                        user32.AppendMenuW(menu, 0, MENU_OPEN, "Jarvis খোলো")
+                        user32.AppendMenuW(menu, 0, MENU_OPEN, "NAssistant খোলো")
                         user32.AppendMenuW(menu, 0, MENU_STOP,
                                            "⛔ Emergency Stop")
                         user32.AppendMenuW(menu, 0, MENU_RESUME,
                                            "▶ আবার চালু করো")
                         user32.AppendMenuW(menu, 0x800, 0, None)  # separator
                         user32.AppendMenuW(menu, 0, MENU_EXIT,
-                                           "Jarvis বন্ধ করো")
+                                           "NAssistant বন্ধ করো")
                         point = Point()
                         user32.GetCursorPos(ctypes.byref(point))
                         user32.SetForegroundWindow(hwnd)
@@ -131,4 +131,4 @@ def _tray_loop(core, url):
         finally:
             shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid))
     except Exception:
-        return  # tray trouble must never break Jarvis
+        return  # tray trouble must never break NAssistant

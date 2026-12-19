@@ -1,4 +1,4 @@
-"""Jarvis tests (Phase 1 + 2 + 3) — dry-run/mocked, nothing real happens."""
+"""NAssistant tests (Phase 1 + 2 + 3) — dry-run/mocked, nothing real happens."""
 import json
 import os
 import sys
@@ -17,6 +17,30 @@ from storage import Storage  # noqa: E402
 import jarvis as jarvis_server  # noqa: E402
 
 BASE = Path(__file__).resolve().parent.parent
+
+# Sample personal shortcuts injected as test fixtures: the shipped
+# defaults are generic, so parser tests bring their own sites/projects.
+SAMPLE_SITES = {
+    "niconhub": {"aliases": ["niconhub"], "label": "NIconHub",
+                 "url": "https://niconhub.vercel.app"},
+    "rpl": {"aliases": ["rpl"], "label": "RPL",
+            "url": "https://ruet-premier-league.vercel.app"},
+    "nbox": {"aliases": ["nbox tv", "nbox"], "label": "NBox TV",
+             "url": "https://nbox-tv.vercel.app"},
+    "erailway": {"aliases": ["e-railway", "e railway", "erailway"],
+                 "label": "E-Railway", "url": "https://e-railway.vercel.app"},
+}
+SAMPLE_PROJECTS = {
+    "niconhub": {"label": "NIconHub", "path": "~/Documents/niconhub",
+                 "aliases": ["niconhub"], "dev_command": "npm run dev"},
+    "shebaslot-server": {"label": "ShebaSlot Server",
+                         "path": "~/Documents/shebaslot-server",
+                         "aliases": ["shebaslot server"],
+                         "dev_command": "npm run dev"},
+    "jarvis": {"label": "NAssistant", "path": "~/Documents/jarvis",
+               "aliases": ["jarvis project", "project"],
+               "dev_command": "python jarvis.py"},
+}
 
 
 class FakeBrain:
@@ -43,7 +67,10 @@ class FakeBrain:
 
 def make_core(tmpdir, search_folders=None, transcriber=None, speaker=None,
               config_overrides=None, brain=None):
-    config = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
+    config = json.loads((BASE / "config.example.json").read_text(encoding="utf-8"))
+    config["websites"].update(SAMPLE_SITES)
+    config["projects"].update(SAMPLE_PROJECTS)
+    config["ai"]["enabled"] = True
     if search_folders is not None:
         config["allowed_search_folders"] = search_folders
     for key, value in (config_overrides or {}).items():
@@ -240,7 +267,7 @@ class HttpTests(unittest.TestCase):
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as r:
                     self.assertEqual(r.status, 200)
-                    self.assertIn("JARVIS", r.read().decode("utf-8"))
+                    self.assertIn("NASSISTANT", r.read().decode("utf-8"))
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status") as r:
                     status = json.loads(r.read())
                     self.assertIn("paused", status)
@@ -342,7 +369,7 @@ class VoiceTests(unittest.TestCase):
             res = core.handle("voice test")
             self.assertTrue(res["ok"])
             self.assertTrue(core.speaker.spoken)
-            self.assertIn("Jarvis", core.speaker.spoken[0])
+            self.assertIn("NAssistant", core.speaker.spoken[0])
         finally:
             core.storage.close()
 
@@ -381,11 +408,14 @@ class LanSecurityTests(unittest.TestCase):
         self.assertIsNone(jarvis_server.lan_problem(off))
 
     def test_old_config_gets_safe_defaults(self):
-        config = jarvis_server.load_config()
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "config.json").write_text("{}", encoding="utf-8")
+            config = jarvis_server.load_config(tmp)
         self.assertIn("voice", config)
         self.assertIn("tts", config)
         self.assertIn("lan", config)
         self.assertIn("ai", config)
+        self.assertFalse(config["ai"]["enabled"])  # brain is opt-in
         self.assertEqual(config["ai"]["model"], "qwen2.5:3b")
 
     def test_pin_limiter_locks_after_fails(self):
@@ -572,7 +602,7 @@ class BrainTests(unittest.TestCase):
         self.assertFalse(payload["stream"])
         self.assertEqual(payload["options"]["num_predict"], 123)
         self.assertEqual(payload["messages"][0]["role"], "system")
-        self.assertIn("Jarvis", payload["messages"][0]["content"])
+        self.assertIn("NAssistant", payload["messages"][0]["content"])
 
     def test_check_model_missing_guidance(self):
         brain = Brain({"ai": {"model": "qwen2.5:3b"}})

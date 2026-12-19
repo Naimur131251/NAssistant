@@ -1,4 +1,4 @@
-"""Jarvis core: command parser (Bangla / English / Banglish),
+"""NAssistant core: command parser (Bangla / English / Banglish),
 safety levels (green / yellow / red), confirmation flow, emergency stop.
 
 Phase 2: phone voice feeds transcribed text into JarvisCore.handle()
@@ -440,14 +440,44 @@ class JarvisCore:
     # ------------------------------------------------------------------
     # Execution
     # ------------------------------------------------------------------
-    def _execute(self, intent):
-        action, args = intent.action, intent.args
-        ex = self.executor
-        if action == "help":
+    def _help_text(self):
+        """Help in the UI language; command examples stay trilingual."""
+        lang = (self.config.get("ui") or {}).get("language", "bn")
+        if lang == "en":
             return (
-                "আমি যা করতে পারি:\n"
+                "Here is what I can do:\n"
+                "• Open apps: vs code kholo, chrome kholo, obs kholo\n"
+                "• Websites: youtube kholo, github kholo, google kholo\n"
+                "• Search: google e react search koro, youtube e gan chalao\n"
+                "• volume baraw / komaw, mute koro, screenshot nao, pc lock koro\n"
+                "• somoy koto, ajke tarikh koto, system info dao\n"
+                "• file khujo <name>, note rakho <text>, note dekhao\n"
+                "• shutdown/restart/sleep, app bondho, npm run dev — I ask first\n"
+                "• Say stop to pause me, resume to start again\n"
+                "• Phone mic voice commands work too (voice test to hear me)\n"
+                "• Projects, folders, reminders, clipboard, backup nao — "
+                "same commands as the Bangla help; commands work in "
+                "Bangla, Banglish and English."
+            )
+        if lang == "banglish":
+            return (
+                "Ami ja korte pari:\n"
+                "• App khola: vs code kholo, chrome kholo, obs kholo\n"
+                "• Website: youtube kholo, github kholo, google kholo\n"
+                "• Search: google e react search koro, youtube e gan chalao\n"
+                "• volume baraw / komaw, mute koro, screenshot nao, pc lock koro\n"
+                "• somoy koto, ajke tarikh koto, system info dao\n"
+                "• file khujo <nam>, note rakho <lekha>, note dekhao\n"
+                "• shutdown/restart/sleep, app bondho, npm run dev — age jiggasa korbo\n"
+                "• stop bolle thambo, resume bolle abar chalu hobo\n"
+                "• Phone theke mic chepe voice command o dite paro (voice test)\n"
+                "• Project, folder, reminder, clipboard, backup nao — "
+                "command Bangla, Banglish, English tin bhabei chole."
+            )
+        return (
+"আমি যা করতে পারি:\n"
                 "• App খোলা: vs code kholo, chrome kholo, obs kholo\n"
-                "• Website: youtube kholo, niconhub kholo, rpl kholo\n"
+                "• Website: youtube kholo, github kholo, google kholo\n"
                 "• Search: google e react search koro, youtube e gan chalao\n"
                 "• volume baraw / komaw, mute koro, screenshot nao, pc lock koro\n"
                 "• somoy koto, ajke tarikh koto, system info dao\n"
@@ -459,8 +489,9 @@ class JarvisCore:
                 "• সাধারণ প্রশ্নও করতে পারো — যেমন 'react ki', 'ekta golpo bolo' — "
                 "তোমার PC-র local AI brain উত্তর দেবে (brain test লিখলে brain "
                 "ঠিক আছে কিনা দেখতে পাবে, ai bondho / ai chalu দিয়ে বন্ধ-চালু করা যায়)\n"
-                "• Project: niconhub project kholo (VS Code), niconhub folder kholo, "
-                "niconhub run koro (dev server, অনুমতি নিয়ে)\n"
+                "• Project: my project kholo (VS Code), my project folder kholo, "
+                "my project run koro (dev server, অনুমতি নিয়ে) — "
+                "config.json-এ নিজের project বসাও\n"
                 "• Folder: downloads kholo, documents kholo, desktop kholo, g drive kholo\n"
                 "• volume 50 koro, volume koto ache, ram koto free, disk e jayga koto\n"
                 "• Reminder: 10 minute por mone koriye dao <কাজ>, "
@@ -470,8 +501,14 @@ class JarvisCore:
                 "• clipboard e ki ache, clipboard e rakho <লেখা>\n"
                 "• file khujo-র পর: prothom file ta kholo\n"
                 "• backup nao — config, note/reminder আর certificate-এর copy "
-                "Documents/JarvisBackup-এ রাখবো"
-            )
+                "Documents/NAssistantBackup-এ রাখবো"
+        )
+
+    def _execute(self, intent):
+        action, args = intent.action, intent.args
+        ex = self.executor
+        if action == "help":
+            return self._help_text()
         if action == "voice_test":
             return Speaker.TEST_PHRASE
         if action == "brain_test":
@@ -543,7 +580,7 @@ class JarvisCore:
             when = datetime.fromtimestamp(args["due_at"]).strftime(
                 "%d %B %I:%M %p")
             return (f"Reminder বসিয়ে দিলাম: {args['text']} — {when}-এ "
-                    "মনে করিয়ে দেবো। Jarvis বন্ধ থাকলে চালু হওয়ার পর বলবো।")
+                    "মনে করিয়ে দেবো। NAssistant বন্ধ থাকলে চালু হওয়ার পর বলবো।")
         if action == "reminder_list":
             reminders = self.storage.list_reminders()
             if not reminders:
@@ -674,7 +711,7 @@ class JarvisCore:
                     "paused": False, **extra}
 
         if self.paused:
-            message = "Jarvis এখন থামানো আছে (emergency stop)। চালু করতে 'resume' লেখো।"
+            message = "NAssistant এখন থামানো আছে (emergency stop)। চালু করতে 'resume' লেখো।"
             extra = self._deliver(message, speak, source, phone_voice_ok)
             self._log(raw_text, intent, intent.level, message)
             return {"ok": False, "level": intent.level, "message": message,
@@ -683,7 +720,7 @@ class JarvisCore:
         if intent.level == RED:
             message = (
                 f"এটা আমি করবো না: {intent.args['what']}। "
-                "নিরাপত্তার জন্য এই কাজগুলো Jarvis-এর বাইরে রাখা হয়েছে, "
+                "নিরাপত্তার জন্য এই কাজগুলো NAssistant-এর বাইরে রাখা হয়েছে, "
                 "দরকার হলে তুমি নিজে করো।"
             )
             extra = self._deliver(message, speak, source, phone_voice_ok)
@@ -730,7 +767,7 @@ class JarvisCore:
             self._log(raw_text, intent, YELLOW, message)
             return {"ok": True, "level": YELLOW, "message": message, **extra}
         if self.paused:
-            message = "Jarvis থামানো আছে, কাজটা করিনি। আগে 'resume' লেখো।"
+            message = "NAssistant থামানো আছে, কাজটা করিনি। আগে 'resume' লেখো।"
             self.storage.log(raw_text, YELLOW, message)
             return {"ok": False, "level": YELLOW, "message": message}
         message = self._execute(intent)
@@ -792,7 +829,8 @@ class JarvisCore:
         fired = []
         for reminder in self.storage.due_reminders(now):
             self.storage.mark_reminder_done(reminder["id"])
-            message = f"Reminder, Coder: {reminder['text']}"
+            name = str(self.config.get("owner_name") or "").strip()
+            message = f"Reminder{', ' + name if name else ''}: {reminder['text']}"
             self.last_reminder = {"text": reminder["text"],
                                   "fired_at": now}
             if not self.paused:
@@ -810,9 +848,9 @@ class JarvisCore:
                 try:
                     self.check_reminders()
                 except Exception:
-                    pass  # reminder trouble must never kill Jarvis
+                    pass  # reminder trouble must never kill NAssistant
 
-        # Fire anything that came due while Jarvis was off.
+        # Fire anything that came due while NAssistant was off.
         try:
             self.check_reminders()
         except Exception:
@@ -825,6 +863,7 @@ class JarvisCore:
     def status(self):
         return {
             "paused": self.paused,
+            "owner_name": str(self.config.get("owner_name") or ""),
             "dry_run": self.executor.dry_run,
             "pending_confirmations": len(self._pending),
             "voice_model": self.transcriber.model_name,
@@ -836,4 +875,9 @@ class JarvisCore:
             "last_reminder": self.last_reminder,
             "tray_enabled": bool(
                 (self.config.get("tray") or {}).get("enabled", False)),
+            "ui": {
+                "theme": (self.config.get("ui") or {}).get("theme", "dark"),
+                "language": (self.config.get("ui") or {}).get(
+                    "language", "bn"),
+            },
         }

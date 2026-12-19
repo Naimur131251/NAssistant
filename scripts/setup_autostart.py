@@ -1,7 +1,7 @@
-"""Jarvis auto-start setup (Phase 5) — no admin rights needed.
+"""NAssistant auto-start setup (Phase 5) — no admin rights needed.
 
-Creates Jarvis.bat in the current user's Windows Startup folder so
-Jarvis starts (hidden, via pythonw when available) at every login.
+Creates NAssistant.bat in the current user's Windows Startup folder so
+NAssistant starts (hidden, via pythonw when available) at every login.
 Nothing is installed system-wide; removing is deleting that one file.
 
 Usage (from the jarvis folder):
@@ -13,7 +13,8 @@ import os
 import sys
 from pathlib import Path
 
-LAUNCHER_NAME = "Jarvis.bat"
+LAUNCHER_NAME = "NAssistant.bat"
+OLD_LAUNCHER_NAME = "Jarvis.bat"  # আগের নামের launcher, থাকলে সরিয়ে দিই
 
 
 def startup_dir():
@@ -36,7 +37,7 @@ def launcher_content(jarvis_dir=None, python_exe=None):
     # JARVIS_NO_BROWSER=1: login-এ browser নিজে থেকে খুলবে না।
     return (
         "@echo off\r\n"
-        "rem Jarvis auto-start (scripts/setup_autostart.py দিয়ে বসানো)\r\n"
+        "rem NAssistant auto-start (scripts/setup_autostart.py দিয়ে বসানো)\r\n"
         f'cd /d "{jarvis_dir}"\r\n'
         "set JARVIS_NO_BROWSER=1\r\n"
         f'start "" "{python_exe}" "{jarvis_dir / "jarvis.py"}"\r\n'
@@ -49,15 +50,21 @@ def create_autostart(target_dir=None, jarvis_dir=None, python_exe=None):
     launcher = folder / LAUNCHER_NAME
     launcher.write_text(
         launcher_content(jarvis_dir, python_exe), encoding="utf-8")
+    old = folder / OLD_LAUNCHER_NAME
+    if old.exists():
+        old.unlink()
     return launcher
 
 
 def remove_autostart(target_dir=None):
-    launcher = (Path(target_dir) if target_dir else startup_dir()) / LAUNCHER_NAME
-    if launcher.exists():
-        launcher.unlink()
-        return True
-    return False
+    folder = Path(target_dir) if target_dir else startup_dir()
+    removed = False
+    for name in (LAUNCHER_NAME, OLD_LAUNCHER_NAME):
+        launcher = folder / name
+        if launcher.exists():
+            launcher.unlink()
+            removed = True
+    return removed
 
 
 def autostart_status(target_dir=None):
@@ -74,7 +81,7 @@ def main(argv=None):
             pass
     if "--remove" in argv:
         if remove_autostart():
-            print("Auto-start বন্ধ হলো। PC চালু হলে Jarvis আর নিজে চালু হবে না।")
+            print("Auto-start বন্ধ হলো। PC চালু হলে NAssistant আর নিজে চালু হবে না।")
         else:
             print("Auto-start বসানোই ছিল না।")
     elif "--status" in argv:
@@ -87,7 +94,7 @@ def main(argv=None):
     else:
         launcher = create_autostart()
         print(f"Auto-start চালু হলো: {launcher}")
-        print("এখন থেকে PC-তে login করলেই Jarvis নিজে চালু হবে "
+        print("এখন থেকে PC-তে login করলেই NAssistant নিজে চালু হবে "
               "(browser খুলবে না, পেছনে চলবে)।")
         print("বন্ধ করতে: python scripts/setup_autostart.py --remove")
     return 0

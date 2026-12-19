@@ -14,3 +14,17 @@ certs/
 # Python cache
 __pycache__/
 *.pyc
+
+# Local backups (contain PIN + certificate key) and audio temp files
+NAssistantBackup/
+backup/
+*.wav
+*.webm
+*.ogg
+*.mp3
+*.m4a
+
+# Virtual environments / editor files
+.venv/
+venv/
+.vscode/

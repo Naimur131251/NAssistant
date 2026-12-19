@@ -1,4 +1,4 @@
-"""Local SQLite storage for Jarvis notes and command log. No network, no telemetry."""
+"""Local SQLite storage for NAssistant notes and command log. No network, no telemetry."""
 import sqlite3
 import threading
 from datetime import datetime

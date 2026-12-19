@@ -1,4 +1,4 @@
-"""PC actions for Jarvis Phase 1. Windows-first, graceful elsewhere.
+"""PC actions for NAssistant Phase 1. Windows-first, graceful elsewhere.
 
 Dry-run mode (JARVIS_DRY_RUN=1 or ActionExecutor(dry_run=True)) never
 actually opens apps, changes volume, locks, shuts down, etc.
@@ -31,7 +31,7 @@ class ActionExecutor:
     def __init__(self, config, dry_run=False, base_dir=None):
         self.config = config
         self.dry_run = dry_run or os.environ.get("JARVIS_DRY_RUN") == "1"
-        # Jarvis folder (config.json/data/certs live here) for backup.
+        # NAssistant folder (config.json/data/certs live here) for backup.
         self.base_dir = Path(base_dir) if base_dir else Path(__file__).resolve().parent
 
     # -- helpers ---------------------------------------------------------
@@ -72,7 +72,7 @@ class ActionExecutor:
                     exe = next((c for c in candidates if os.path.exists(c)), command)
                 subprocess.Popen([exe], shell=False)
             return f"{label} খুলে দিলাম।"
-        except Exception as exc:  # keep Jarvis alive, report in Bangla
+        except Exception as exc:  # keep NAssistant alive, report in Bangla
             return (
                 f"{label} খুলতে পারলাম না ({exc})। config.json-এ "
                 f'"{app_key}"-এর command ঠিক করে দাও।'
@@ -124,7 +124,7 @@ class ActionExecutor:
         return self._media_key(0xAD, "Mute on/off")  # VK_VOLUME_MUTE
 
     def screenshot(self):
-        folder = Path.home() / "Pictures" / "Jarvis"
+        folder = Path.home() / "Pictures" / "NAssistant"
         filename = "jarvis-" + datetime.now().strftime("%Y%m%d-%H%M%S") + ".png"
         target = folder / filename
         if self.dry_run:
@@ -186,7 +186,7 @@ class ActionExecutor:
         folders = [Path(p).expanduser() for p in self.config.get("project_folders", [])]
         cwd = next((str(p) for p in folders if p.is_dir()), None)
         if self.dry_run:
-            return self._dry(f"Command চালানো: {command} (folder: {cwd or 'Jarvis folder'})")
+            return self._dry(f"Command চালানো: {command} (folder: {cwd or 'NAssistant folder'})")
         if not IS_WINDOWS:
             return self._not_windows("Terminal command চালানো")
         try:
@@ -194,7 +194,7 @@ class ActionExecutor:
             argv = shlex.split(command)
             argv[0] = shutil.which(argv[0]) or argv[0]
             subprocess.Popen(argv, shell=False, cwd=cwd)
-            where = cwd or "Jarvis folder"
+            where = cwd or "NAssistant folder"
             return f"Command চালু করলাম: {command} ({where})"
         except Exception as exc:
             return f"Command চালানো গেল না ({exc})।"
@@ -343,7 +343,7 @@ class ActionExecutor:
             # New terminal window; command split to argv, never a shell string.
             argv = shlex.split(dev_command)
             subprocess.Popen(
-                ["cmd.exe", "/c", "start", f"Jarvis - {label}",
+                ["cmd.exe", "/c", "start", f"NAssistant - {label}",
                  "cmd.exe", "/k"] + argv,
                 shell=False, cwd=str(path),
             )
@@ -613,14 +613,14 @@ class ActionExecutor:
 
     # -- Phase 5: backup ----------------------------------------------------
     def backup(self, now=None):
-        """Copy config + DB + certs to Documents/JarvisBackup/<date>/.
+        """Copy config + DB + certs to Documents/NAssistantBackup/<date>/.
 
-        Local copy on Coder's own PC only. The backup holds his PIN and
+        Local copy on the owner's own PC only. The backup holds the PIN and
         certificate key, so it must never be shared or uploaded.
         """
         stamp = (now or datetime.now()).strftime("%Y-%m-%d_%H%M%S")
         root = Path((self.config.get("backup") or {}).get(
-            "folder", "~/Documents/JarvisBackup")).expanduser()
+            "folder", "~/Documents/NAssistantBackup")).expanduser()
         dest = root / stamp
         if self.dry_run:
             return self._dry(f"Backup নেওয়া ({dest})")
@@ -640,11 +640,11 @@ class ActionExecutor:
                 shutil.copytree(certs_dir, dest / "certs")
                 copied.append("phone-এর certificate (certs)")
             (dest / "BACKUP-NOTE.txt").write_text(
-                "Jarvis backup — শুধু নিজের PC-র জন্য।\n"
+                "NAssistant backup — শুধু নিজের PC-র জন্য।\n"
                 "এতে PIN আর certificate-এর গোপন key আছে; "
                 "কাউকে পাঠিও না, GitHub/cloud-এ তুলো না।\n"
                 "ফিরিয়ে আনতে: config.json আর jarvis.db (data folder-এ) "
-                "আর certs folder Jarvis folder-এ বসিয়ে Jarvis আবার চালাও।\n",
+                "আর certs folder NAssistant folder-এ বসিয়ে NAssistant আবার চালাও।\n",
                 encoding="utf-8")
             if not copied:
                 return "Backup নেওয়ার মতো কিছু পেলাম না।"

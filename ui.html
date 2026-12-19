@@ -3,73 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jarvis — Coder-এর নিজের assistant</title>
+<title>NAssistant — তোমার নিজের assistant</title>
 <style>
+  :root{
+    --bg:#050b14; --text:#d7f3ff; --card:#0a1626; --border:#14405e;
+    --accent:#19c8ff; --accent-soft:#9fe8ff; --muted:#7fd8ff;
+    --input-bg:#06101e; --input-border:#1d5b80; --input-text:#eaf9ff;
+    --btn-bg:#0a2c44; --btn-text:#c9f4ff; --btn-hover:#0e3d5e;
+    --me:#ffe082; --reply:#b9f0ff; --log:#9fc9dd; --small:#6fa8c4;
+    --danger:#ff5252; --danger-bg:#3a0d12; --danger-text:#ffcdd2;
+    --warn:#ffd54f; --ok:#69f0ae; --overlay:rgba(0,0,0,.72);
+    --shadow:#19c8ff88; --shadow-in:#19c8ff55;
+  }
+  body.light{
+    --bg:#eef6fb; --text:#0b2a3d; --card:#ffffff; --border:#b9d9ea;
+    --accent:#0288c7; --accent-soft:#0369a1; --muted:#0277a8;
+    --input-bg:#ffffff; --input-border:#9fc9dd; --input-text:#0b2a3d;
+    --btn-bg:#e1f2fb; --btn-text:#075985; --btn-hover:#cdeaf8;
+    --me:#92600a; --reply:#075985; --log:#3d6a82; --small:#5b87a0;
+    --danger:#d32f2f; --danger-bg:#fdecec; --danger-text:#8e1414;
+    --warn:#b8860b; --ok:#1b8a4b; --overlay:rgba(20,50,70,.45);
+    --shadow:#0288c755; --shadow-in:#0288c733;
+  }
   * { box-sizing: border-box; }
   body { margin:0; font-family: "Segoe UI", "Noto Sans Bengali", sans-serif;
-         background:#050b14; color:#d7f3ff; min-height:100vh; }
+         background:var(--bg); color:var(--text); min-height:100vh;
+         transition:background .25s, color .25s; }
   header { text-align:center; padding:28px 16px 8px; }
   .orb { width:110px; height:110px; margin:0 auto 10px; border-radius:50%;
-         border:3px solid #19c8ff; box-shadow:0 0 35px #19c8ff88, inset 0 0 35px #19c8ff55;
+         border:3px solid var(--accent); box-shadow:0 0 35px var(--shadow), inset 0 0 35px var(--shadow-in);
          display:flex; align-items:center; justify-content:center;
-         font-size:15px; letter-spacing:3px; color:#9fe8ff;
+         font-size:15px; letter-spacing:3px; color:var(--accent-soft);
          animation:pulse 2.6s ease-in-out infinite; }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-  body.paused .orb { border-color:#ff5252; box-shadow:0 0 35px #ff525288, inset 0 0 35px #ff525255; color:#ffb3b3; animation:none; }
-  body.recording .orb { border-color:#ff5252; box-shadow:0 0 45px #ff5252aa, inset 0 0 45px #ff525266; color:#ffcdd2; animation:pulse .8s ease-in-out infinite; }
+  body.paused .orb { border-color:var(--danger); box-shadow:0 0 35px #ff525288, inset 0 0 35px #ff525255; color:var(--danger-text); animation:none; }
+  body.recording .orb { border-color:var(--danger); box-shadow:0 0 45px #ff5252aa, inset 0 0 45px #ff525266; color:var(--danger-text); animation:pulse .8s ease-in-out infinite; }
   h1 { margin:4px 0; font-size:26px; letter-spacing:6px; }
-  #status { color:#7fd8ff; font-size:14px; }
+  #status { color:var(--muted); font-size:14px; }
+  #uiControls { display:flex; gap:8px; justify-content:center; align-items:center;
+                margin-top:12px; flex-wrap:wrap; }
+  #uiControls select { padding:9px 12px; border-radius:10px; font-size:14px;
+                border:1px solid var(--input-border); background:var(--input-bg);
+                color:var(--input-text); cursor:pointer; }
+  #themeBtn { padding:9px 14px; font-size:14px; }
   main { max-width:820px; margin:0 auto; padding:16px; }
-  .card { background:#0a1626; border:1px solid #14405e; border-radius:14px; padding:16px; margin-bottom:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
   #chat { min-height:180px; max-height:46vh; overflow-y:auto; white-space:pre-wrap; line-height:1.65; }
-  .me { color:#ffe082; } .jarvis { color:#b9f0ff; }
-  .lvl-yellow{color:#ffd54f}.lvl-red{color:#ff8a80}
+  .me { color:var(--me); } .jarvis { color:var(--reply); }
+  .lvl-yellow{color:var(--warn)}.lvl-red{color:var(--danger)}
   form { display:flex; gap:8px; }
-  input[type=text], input[type=password] { flex:1; padding:13px; border-radius:10px; border:1px solid #1d5b80;
-                     background:#06101e; color:#eaf9ff; font-size:16px; }
-  button { padding:12px 18px; border-radius:10px; border:1px solid #19c8ff;
-           background:#0a2c44; color:#c9f4ff; cursor:pointer; font-size:15px; }
-  button:hover { background:#0e3d5e; }
+  input[type=text], input[type=password] { flex:1; padding:13px; border-radius:10px; border:1px solid var(--input-border);
+                     background:var(--input-bg); color:var(--input-text); font-size:16px; }
+  button { padding:12px 18px; border-radius:10px; border:1px solid var(--accent);
+           background:var(--btn-bg); color:var(--btn-text); cursor:pointer; font-size:15px; }
+  button:hover { background:var(--btn-hover); }
   .quick { display:flex; flex-wrap:wrap; gap:8px; }
   .quick button { padding:8px 12px; font-size:13px; }
-  #stopBtn { border-color:#ff5252; background:#3a0d12; color:#ffcdd2; }
+  #stopBtn { border-color:var(--danger); background:var(--danger-bg); color:var(--danger-text); }
   #micWrap { text-align:center; padding:6px 0 2px; }
   #micBtn { width:96px; height:96px; border-radius:50%; font-size:38px;
-            border:3px solid #19c8ff; background:#0a2c44;
-            box-shadow:0 0 28px #19c8ff66; touch-action:none; user-select:none;
+            border:3px solid var(--accent); background:var(--btn-bg);
+            box-shadow:0 0 28px var(--shadow); touch-action:none; user-select:none;
             -webkit-user-select:none; }
-  #micBtn.recording { border-color:#ff5252; background:#4a0f16;
+  #micBtn.recording { border-color:var(--danger); background:var(--danger-bg);
                       box-shadow:0 0 38px #ff5252aa; }
   #micBtn:disabled { opacity:.45; }
-  #micLabel { color:#7fd8ff; font-size:14px; margin-top:8px; min-height:20px; }
-  #pinCard { display:none; border-color:#ffd54f; }
-  #logs { font-size:13px; max-height:220px; overflow-y:auto; white-space:pre-wrap; color:#9fc9dd; line-height:1.6; }
-  #confirmBox { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72);
+  #micLabel { color:var(--muted); font-size:14px; margin-top:8px; min-height:20px; }
+  #pinCard { display:none; border-color:var(--warn); }
+  #safetyCard { display:none; border-color:var(--ok); line-height:1.7; }
+  #safetyCard ul { margin:8px 0; padding-left:20px; }
+  #logs { font-size:13px; max-height:220px; overflow-y:auto; white-space:pre-wrap; color:var(--log); line-height:1.6; }
+  #confirmBox { display:none; position:fixed; inset:0; background:var(--overlay);
                 align-items:center; justify-content:center; padding:16px; z-index:10; }
-  #confirmCard { background:#0a1626; border:2px solid #ffd54f; border-radius:16px;
+  #confirmCard { background:var(--card); border:2px solid var(--warn); border-radius:16px;
                  padding:24px; max-width:440px; width:100%; text-align:center; }
   #confirmCard .row { display:flex; gap:10px; justify-content:center; margin-top:18px; }
-  #yesBtn { border-color:#69f0ae; } #noBtn { border-color:#ff8a80; }
-  small { color:#6fa8c4; }
+  #yesBtn { border-color:var(--ok); } #noBtn { border-color:var(--danger); }
+  small { color:var(--small); }
 </style>
 </head>
 <body>
 <header>
-  <div class="orb">JARVIS</div>
-  <h1>JARVIS</h1>
+  <div class="orb">N</div>
+  <h1>NASSISTANT</h1>
   <div id="status">চালু হচ্ছে…</div>
+  <div id="uiControls">
+    <select id="langSelect" aria-label="Language / ভাষা">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="banglish">Banglish</option>
+    </select>
+    <button id="themeBtn" type="button">☀️ Light</button>
+  </div>
 </header>
 <main>
+  <div class="card" id="safetyCard">
+    <strong id="safetyTitle">🛡️ প্রথমবার? ভয় নেই — NAssistant পুরোপুরি নিরাপদ</strong>
+    <ul id="safetyList">
+      <li>আমি শুধু <b>তোমার PC-র ভেতরেই</b> চলি। কোনো data বাইরে যায় না,
+        কোনো account/API key লাগে না। <small>(100% local, no cloud, no telemetry.)</small></li>
+      <li>🟡 Shutdown, app বন্ধ জাতীয় কাজের আগে <b>আগে তোমাকে জিজ্ঞেস করবো</b>।</li>
+      <li>🔴 File delete, format, password/OTP, payment/bank/bKash —
+        এগুলো আমি <b>কখনোই করবো না</b>, বললেও না।</li>
+      <li>⛔ যেকোনো সময় <b>Emergency Stop</b> button চাপলেই সব থেমে যাবে।</li>
+    </ul>
+    <small id="safetyMore">বিস্তারিত repo-র SECURITY.md file-এ আছে।</small><br><br>
+    <button id="safetyOkBtn" type="button">বুঝেছি, শুরু করি ✅</button>
+  </div>
   <div class="card" id="pinCard">
-    <strong>🔐 Jarvis-এর PIN দাও</strong>
-    <p><small>Phone থেকে ঢুকতে PIN লাগে। একবার দিলে এই phone-এ মনে থাকবে।</small></p>
+    <strong id="pinTitle">🔐 NAssistant-এর PIN দাও</strong>
+    <p><small id="pinHint">Phone থেকে ঢুকতে PIN লাগে। একবার দিলে এই phone-এ মনে থাকবে।</small></p>
     <form id="pinForm">
       <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" autocomplete="off">
-      <button type="submit">ঢুকো</button>
+      <button type="submit" id="pinBtn">ঢুকো</button>
     </form>
   </div>
   <div class="card">
-    <div id="chat"><span class="jarvis">Jarvis: আসসালামু আলাইকুম Coder। আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। 'help' লিখলে আমি কী কী পারি দেখাবো।
+    <div id="chat"><span class="jarvis" id="greeting">NAssistant: আসসালামু আলাইকুম। আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। 'help' লিখলে আমি কী কী পারি দেখাবো।
 </span></div>
   </div>
   <div class="card">
@@ -80,7 +130,7 @@
     <div style="height:12px"></div>
     <form id="cmdForm">
       <input type="text" id="cmd" placeholder="যেমন: vs code kholo / volume baraw / note rakho kalke deploy" autocomplete="off">
-      <button type="submit">পাঠাও</button>
+      <button type="submit" id="sendBtn">পাঠাও</button>
     </form>
     <div style="height:12px"></div>
     <div class="quick" id="quick"></div>
@@ -88,9 +138,10 @@
     <button id="stopBtn" type="button">⛔ Emergency Stop</button>
     <button id="resumeBtn" type="button">▶ আবার চালু করো</button>
     <button id="voiceTestBtn" type="button">🔊 Voice test</button>
+    <button id="safetyBtn" type="button">🛡️ নিরাপত্তা / Safety</button>
   </div>
   <div class="card">
-    <strong>সাম্প্রতিক log</strong> <small>(সব log শুধু তোমার PC-তেই থাকে)</small>
+    <strong id="logTitle">সাম্প্রতিক log</strong> <small id="logHint">(সব log শুধু তোমার PC-তেই থাকে)</small>
     <div id="logs"></div>
   </div>
 </main>
@@ -114,10 +165,197 @@ const micBtn = document.getElementById('micBtn');
 const micLabel = document.getElementById('micLabel');
 let pendingId = null;
 let jarvisPin = localStorage.getItem('jarvisPin') || '';
+// ---- Language (বাংলা / English / Banglish) + theme (dark / light) ----
+// Choice is kept in localStorage for instant paint AND in config.json
+// (ui.language / ui.theme via /api/settings) so PC and phone match.
+// The salam greeting stays in Bangla in every language (Coder's call);
+// only the instruction after it is translated. Commands always work in
+// Bangla, Banglish and English regardless of the UI language.
+const I18N = {
+  bn: {
+    title: 'NAssistant — তোমার নিজের assistant',
+    starting: 'চালু হচ্ছে…', pinEnter: '🔐 PIN দিয়ে ঢুকো',
+    paused: '⛔ থামানো আছে — চালু করতে resume লেখো',
+    runningLan: '● চালু আছে — বাসার WiFi + PIN',
+    runningLocal: '● চালু আছে — শুধু তোমার PC-তে (127.0.0.1)',
+    serverDown: 'Server-এর সঙ্গে যোগাযোগ হচ্ছে না। PC-তে python jarvis.py চালু আছে কিনা দেখো।',
+    greetingRest: 'আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। \'help\' লিখলে আমি কী কী পারি দেখাবো।',
+    safetyTitle: '🛡️ প্রথমবার? ভয় নেই — NAssistant পুরোপুরি নিরাপদ',
+    safetyItems: [
+      'আমি শুধু <b>তোমার PC-র ভেতরেই</b> চলি। কোনো data বাইরে যায় না, কোনো account/API key লাগে না। <small>(100% local, no cloud, no telemetry.)</small>',
+      '🟡 Shutdown, app বন্ধ জাতীয় কাজের আগে <b>আগে তোমাকে জিজ্ঞেস করবো</b>।',
+      '🔴 File delete, format, password/OTP, payment/bank/bKash — এগুলো আমি <b>কখনোই করবো না</b>, বললেও না।',
+      '⛔ যেকোনো সময় <b>Emergency Stop</b> button চাপলেই সব থেমে যাবে।'],
+    safetyMore: 'বিস্তারিত repo-র SECURITY.md file-এ আছে।',
+    safetyOk: 'বুঝেছি, শুরু করি ✅',
+    pinTitle: '🔐 NAssistant-এর PIN দাও',
+    pinHint: 'Phone থেকে ঢুকতে PIN লাগে। একবার দিলে এই phone-এ মনে থাকবে।',
+    pinBtn: 'ঢুকো',
+    micIdle: 'Mic চেপে কথা বলো, শেষ হলে আবার চাপো',
+    micListening: '🔴 শুনছি… কথা শেষ হলে আবার চাপো',
+    micThinking: 'বুঝছি… একটু অপেক্ষা করো',
+    micNoBrowser: 'এই browser-এ mic চলবে না। HTTPS ঠিক আছে কিনা দেখো (NOTE.txt)।',
+    micNoPerm: 'Mic-এর অনুমতি পাইনি। Browser-এ mic Allow করো।',
+    micHttps: 'Mic পাওয়া যাচ্ছে না। Phone-এ mic শুধু HTTPS page-এ চলে — NOTE.txt-র mkcert ধাপগুলো করা হয়েছে কিনা দেখো।',
+    placeholder: 'যেমন: vs code kholo / volume baraw / note rakho kalke deploy',
+    send: 'পাঠাও', resume: '▶ আবার চালু করো',
+    safetyBtn: '🛡️ নিরাপত্তা / Safety',
+    logTitle: 'সাম্প্রতিক log', logHint: '(সব log শুধু তোমার PC-তেই থাকে)',
+    yes: 'হ্যাঁ, করো', no: 'না, করো না',
+    sendFail: 'Server-এ পাঠানো গেল না। PC-তে NAssistant চালু আছে কিনা দেখো।',
+    voiceFail: 'Voice পাঠানো গেল না। PC-তে NAssistant চালু আছে কিনা দেখো।',
+    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+  },
+  en: {
+    title: 'NAssistant — your own PC assistant',
+    starting: 'Starting…', pinEnter: '🔐 Enter your PIN',
+    paused: '⛔ Paused — type resume to start again',
+    runningLan: '● Running — home WiFi + PIN',
+    runningLocal: '● Running — only on your PC (127.0.0.1)',
+    serverDown: 'Cannot reach the server. Check that python jarvis.py is running on the PC.',
+    greetingRest: 'I live inside your PC, no data leaves it. Tap the mic button and speak, or type a command. Type \'help\' to see what I can do.',
+    safetyTitle: '🛡️ First time? No fear — NAssistant is fully safe',
+    safetyItems: [
+      'I run only <b>inside your PC</b>. No data leaves it, no account/API key needed. <small>(100% local, no cloud, no telemetry.)</small>',
+      '🟡 Before shutdown, closing apps and similar actions, <b>I ask you first</b>.',
+      '🔴 File delete, format, password/OTP, payment/bank/bKash — I will <b>never do these</b>, even if asked.',
+      '⛔ Press <b>Emergency Stop</b> any time and everything stops.'],
+    safetyMore: 'Details are in the SECURITY.md file in the repo.',
+    safetyOk: 'Got it, let\'s start ✅',
+    pinTitle: '🔐 Enter the NAssistant PIN',
+    pinHint: 'A PIN is needed from the phone. Enter it once and this phone remembers it.',
+    pinBtn: 'Enter',
+    micIdle: 'Tap the mic and speak, tap again when done',
+    micListening: '🔴 Listening… tap again when done',
+    micThinking: 'Understanding… please wait',
+    micNoBrowser: 'Mic will not work in this browser. Check HTTPS (NOTE.txt).',
+    micNoPerm: 'No mic permission. Allow the mic in the browser.',
+    micHttps: 'Mic not available. On a phone the mic only works on an HTTPS page — check the mkcert steps in NOTE.txt.',
+    placeholder: 'e.g. vs code kholo / volume baraw / note rakho kalke deploy',
+    send: 'Send', resume: '▶ Resume',
+    safetyBtn: '🛡️ Safety',
+    logTitle: 'Recent log', logHint: '(all logs stay only on your PC)',
+    yes: 'Yes, do it', no: 'No, don\'t',
+    sendFail: 'Could not send to the server. Check NAssistant is running on the PC.',
+    voiceFail: 'Could not send voice. Check NAssistant is running on the PC.',
+    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+  },
+  banglish: {
+    title: 'NAssistant — tomar nijer PC assistant',
+    starting: 'Chalu hocche…', pinEnter: '🔐 PIN diye dhuko',
+    paused: '⛔ Thamano ache — chalu korte resume lekho',
+    runningLan: '● Chalu ache — basar WiFi + PIN',
+    runningLocal: '● Chalu ache — shudhu tomar PC-te (127.0.0.1)',
+    serverDown: 'Server-er sathe jogajog hocche na. PC-te python jarvis.py chalu ache kina dekho.',
+    greetingRest: 'Ami tomar PC-r bhetorei achi, kono data baire jabe na. Niche mic button chepe kotha bolo, ba command lekho. \'help\' likhle ami ki ki pari dekhabo.',
+    safetyTitle: '🛡️ Prothombar? Voy nei — NAssistant puropuri nirapod',
+    safetyItems: [
+      'Ami shudhu <b>tomar PC-r bhetorei</b> choli. Kono data baire jay na, kono account/API key lage na. <small>(100% local, no cloud, no telemetry.)</small>',
+      '🟡 Shutdown, app bondho jatiyo kajer age <b>age tomake jiggasa korbo</b>.',
+      '🔴 File delete, format, password/OTP, payment/bank/bKash — egulo ami <b>kokhonoi korbo na</b>, bolleo na.',
+      '⛔ Jekono somoy <b>Emergency Stop</b> button chaplei sob theme jabe.'],
+    safetyMore: 'Bistarito repo-r SECURITY.md file-e ache.',
+    safetyOk: 'Bujhechi, suru kori ✅',
+    pinTitle: '🔐 NAssistant-er PIN dao',
+    pinHint: 'Phone theke dhukte PIN lage. Ekbar dile ei phone-e mone thakbe.',
+    pinBtn: 'Dhuko',
+    micIdle: 'Mic chepe kotha bolo, sesh hole abar chapo',
+    micListening: '🔴 Shunchi… kotha sesh hole abar chapo',
+    micThinking: 'Bujhchi… ektu opekkha koro',
+    micNoBrowser: 'Ei browser-e mic cholbe na. HTTPS thik ache kina dekho (NOTE.txt).',
+    micNoPerm: 'Mic-er onumoti paini. Browser-e mic Allow koro.',
+    micHttps: 'Mic paoa jacche na. Phone-e mic shudhu HTTPS page-e chole — NOTE.txt-r mkcert dhapgulo kora hoyeche kina dekho.',
+    placeholder: 'Jemon: vs code kholo / volume baraw / note rakho kalke deploy',
+    send: 'Pathao', resume: '▶ Abar chalu koro',
+    safetyBtn: '🛡️ Nirapotta / Safety',
+    logTitle: 'Samprotik log', logHint: '(sob log shudhu tomar PC-tei thake)',
+    yes: 'Hya, koro', no: 'Na, koro na',
+    sendFail: 'Server-e pathano gelo na. PC-te NAssistant chalu ache kina dekho.',
+    voiceFail: 'Voice pathano gelo na. PC-te NAssistant chalu ache kina dekho.',
+    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+  }
+};
+let uiLang = localStorage.getItem('nassistantLanguage') || 'bn';
+if (!I18N[uiLang]) uiLang = 'bn';
+let uiTheme = localStorage.getItem('nassistantTheme') || 'dark';
+if (uiTheme !== 'light') uiTheme = 'dark';
+let lastStatus = null;
+function t(key) { return (I18N[uiLang] && I18N[uiLang][key]) || I18N.bn[key] || key; }
+
+function applyTheme() {
+  document.body.classList.toggle('light', uiTheme === 'light');
+  document.getElementById('themeBtn').textContent =
+    uiTheme === 'light' ? t('themeDark') : t('themeLight');
+  localStorage.setItem('nassistantTheme', uiTheme);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = uiLang === 'en' ? 'en' : 'bn';
+  document.title = t('title');
+  document.getElementById('langSelect').value = uiLang;
+  document.getElementById('safetyTitle').textContent = t('safetyTitle');
+  document.getElementById('safetyList').innerHTML =
+    t('safetyItems').map(item => '<li>' + item + '</li>').join('');
+  document.getElementById('safetyMore').textContent = t('safetyMore');
+  document.getElementById('safetyOkBtn').textContent = t('safetyOk');
+  document.getElementById('pinTitle').textContent = t('pinTitle');
+  document.getElementById('pinHint').textContent = t('pinHint');
+  document.getElementById('pinBtn').textContent = t('pinBtn');
+  // Salam stays in Bangla in every language; the rest follows the UI.
+  document.getElementById('greeting').textContent =
+    'NAssistant: আসসালামু আলাইকুম। ' + t('greetingRest') + '\n';
+  if (!recorder || recorder.state !== 'recording') {
+    micLabel.textContent = t('micIdle');
+  }
+  document.getElementById('cmd').placeholder = t('placeholder');
+  document.getElementById('sendBtn').textContent = t('send');
+  document.getElementById('resumeBtn').textContent = t('resume');
+  document.getElementById('safetyBtn').textContent = t('safetyBtn');
+  document.getElementById('logTitle').textContent = t('logTitle');
+  document.getElementById('logHint').textContent = t('logHint');
+  document.getElementById('yesBtn').textContent = t('yes');
+  document.getElementById('noBtn').textContent = t('no');
+  localStorage.setItem('nassistantLanguage', uiLang);
+  applyTheme();
+  renderStatus();
+}
+
+function renderStatus() {
+  if (!lastStatus) { statusEl.textContent = t('starting'); return; }
+  const s = lastStatus;
+  if (s === 'pin') { statusEl.textContent = t('pinEnter'); return; }
+  if (s === 'down') { statusEl.textContent = t('serverDown'); return; }
+  statusEl.textContent = s.paused ? t('paused')
+    : (s.lan_enabled ? t('runningLan') : t('runningLocal'))
+      + (s.dry_run ? ' [dry-run]' : '');
+}
+
+async function saveUiSettings() {
+  try {
+    await apiFetch('/api/settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({theme: uiTheme, language: uiLang})
+    });
+  } catch (e) { /* localStorage still keeps the choice on this device */ }
+}
+
+document.getElementById('langSelect').addEventListener('change', e => {
+  window._uiTouched = true;
+  uiLang = e.target.value;
+  applyLanguage();
+  saveUiSettings();
+});
+document.getElementById('themeBtn').addEventListener('click', () => {
+  window._uiTouched = true;
+  uiTheme = uiTheme === 'light' ? 'dark' : 'light';
+  applyTheme();
+  saveUiSettings();
+});
+
 
 // ---- Phone Bengali voice (Phase 5) ----
 // Only a LOCAL Bengali voice is used: a network/cloud voice would send
-// the reply text outside the phone, which Jarvis never does. If no
+// the reply text outside the phone, which NAssistant never does. If no
 // local bn voice exists, the header stays off and the PC speaker
 // answers as before.
 let bnVoice = null;
@@ -165,7 +403,7 @@ document.getElementById('pinForm').addEventListener('submit', async e => {
   if (ok) document.getElementById('pinCard').style.display = 'none';
 });
 
-const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','niconhub kholo',
+const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','github kholo',
   'volume baraw','volume komaw','mute koro','screenshot nao','somoy koto','note dekhao','system info dao',
   'kaj suru koro','reminder dekhao','ram koto free','backup nao'];
 const quick = document.getElementById('quick');
@@ -180,9 +418,9 @@ function addLine(who, text, level) {
   const span = document.createElement('span');
   span.className = who === 'me' ? 'me' : 'jarvis';
   // Level tag sits inline with the label; green needs no tag at all.
-  let label = who === 'me' ? 'Coder: ' : 'Jarvis: ';
+  let label = who === 'me' ? ((window.jarvisOwner || 'You') + ': ') : 'NAssistant: ';
   if (who !== 'me' && level && level !== 'green') {
-    label = 'Jarvis [' + level + ']: ';
+    label = 'NAssistant [' + level + ']: ';
   }
   span.textContent = label + text + '\n';
   if (who !== 'me' && level && level !== 'green') {
@@ -196,22 +434,29 @@ async function refresh() {
   try {
     const resp = await apiFetch('/api/status');
     if (!resp.ok) {
-      statusEl.textContent = '🔐 PIN দিয়ে ঢুকো';
+      lastStatus = 'pin'; renderStatus();
       return false;
     }
     const s = await resp.json();
+    window.jarvisOwner = s.owner_name || '';
     document.body.classList.toggle('paused', s.paused);
-    statusEl.textContent = s.paused
-      ? '⛔ থামানো আছে — চালু করতে resume লেখো'
-      : '● চালু আছে — ' + (s.lan_enabled ? 'বাসার WiFi + PIN' : 'শুধু তোমার PC-তে (127.0.0.1)')
-        + (s.dry_run ? ' [dry-run]' : '');
+    // Config (shared PC + phone) wins over this device's local copy.
+    if (s.ui && (s.ui.language !== uiLang || s.ui.theme !== uiTheme)
+        && !window._uiTouched) {
+      if (I18N[s.ui.language]) uiLang = s.ui.language;
+      if (s.ui.theme === 'light' || s.ui.theme === 'dark') uiTheme = s.ui.theme;
+      lastStatus = s;
+      applyLanguage();
+    }
+    lastStatus = s;
+    renderStatus();
     const logs = await (await apiFetch('/api/logs?limit=30')).json();
     logsEl.textContent = logs.map(l =>
       l.created_at.replace('T',' ') + '  [' + l.level + ']  ' + l.command + '  →  ' + l.result
     ).join('\n');
     return true;
   } catch (e) {
-    statusEl.textContent = 'Server-এর সঙ্গে যোগাযোগ হচ্ছে না। PC-তে python jarvis.py চালু আছে কিনা দেখো।';
+    lastStatus = 'down'; renderStatus();
     return false;
   }
 }
@@ -237,7 +482,7 @@ async function sendCommand(text) {
     })).json();
     showResult(res);
   } catch (e) {
-    addLine('jarvis', 'Server-এ পাঠানো গেল না। PC-তে Jarvis চালু আছে কিনা দেখো।');
+    addLine('jarvis', t('sendFail'));
   }
 }
 
@@ -269,15 +514,15 @@ function pickMimeType() {
 
 async function startRecording() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    micLabel.textContent = 'এই browser-এ mic চলবে না। HTTPS ঠিক আছে কিনা দেখো (NOTE.txt)।';
-    addLine('jarvis', 'Mic পাওয়া যাচ্ছে না। Phone-এ mic শুধু HTTPS page-এ চলে — NOTE.txt-র mkcert ধাপগুলো করা হয়েছে কিনা দেখো।');
+    micLabel.textContent = t('micNoBrowser');
+    addLine('jarvis', t('micHttps'));
     return;
   }
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({audio: true});
   } catch (e) {
-    micLabel.textContent = 'Mic-এর অনুমতি পাইনি। Browser-এ mic Allow করো।';
+    micLabel.textContent = t('micNoPerm');
     return;
   }
   const mimeType = pickMimeType();
@@ -294,7 +539,7 @@ async function startRecording() {
   document.body.classList.add('recording');
   micBtn.classList.add('recording');
   micBtn.textContent = '⏹️';
-  micLabel.textContent = '🔴 শুনছি… কথা শেষ হলে আবার চাপো';
+  micLabel.textContent = t('micListening');
   recordTimer = setTimeout(stopRecording, 60000);  // 60s cap
 }
 
@@ -304,7 +549,7 @@ function stopRecording() {
   document.body.classList.remove('recording');
   micBtn.classList.remove('recording');
   micBtn.textContent = '🎙️';
-  micLabel.textContent = 'বুঝছি… একটু অপেক্ষা করো';
+  micLabel.textContent = t('micThinking');
 }
 
 async function sendVoice(blob) {
@@ -319,10 +564,10 @@ async function sendVoice(blob) {
     if (res.transcript) addLine('me', '🎙️ ' + res.transcript);
     showResult(res);
   } catch (e) {
-    addLine('jarvis', 'Voice পাঠানো গেল না। PC-তে Jarvis চালু আছে কিনা দেখো।');
+    addLine('jarvis', t('voiceFail'));
   } finally {
     micBtn.disabled = false;
-    micLabel.textContent = 'Mic চেপে কথা বলো, শেষ হলে আবার চাপো';
+    micLabel.textContent = t('micIdle');
   }
 }
 
@@ -342,6 +587,18 @@ document.getElementById('noBtn').onclick = () => answerConfirm(false);
 document.getElementById('stopBtn').onclick = () => sendCommand('stop');
 document.getElementById('resumeBtn').onclick = () => sendCommand('resume');
 document.getElementById('voiceTestBtn').onclick = () => sendCommand('voice test');
+// First-run safety notice: shown once, re-openable via the Safety button.
+const safetyCard = document.getElementById('safetyCard');
+if (!localStorage.getItem('nassistantSafetySeen')) safetyCard.style.display = 'block';
+document.getElementById('safetyOkBtn').onclick = () => {
+  localStorage.setItem('nassistantSafetySeen', '1');
+  safetyCard.style.display = 'none';
+};
+document.getElementById('safetyBtn').onclick = () => {
+  safetyCard.style.display = safetyCard.style.display === 'block' ? 'none' : 'block';
+  if (safetyCard.style.display === 'block') safetyCard.scrollIntoView({behavior:'smooth'});
+};
+applyLanguage();
 refresh();
 setInterval(refresh, 5000);
 </script>

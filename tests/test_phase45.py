@@ -1,4 +1,4 @@
-"""Jarvis Phase 4 + 5 tests — dry-run/mocked, nothing real happens."""
+"""NAssistant Phase 4 + 5 tests — dry-run/mocked, nothing real happens."""
 import importlib.util
 import json
 import os
@@ -19,6 +19,30 @@ import tray  # noqa: E402
 
 BASE = Path(__file__).resolve().parent.parent
 
+# Sample personal shortcuts injected as test fixtures: the shipped
+# defaults are generic, so parser tests bring their own sites/projects.
+SAMPLE_SITES = {
+    "niconhub": {"aliases": ["niconhub"], "label": "NIconHub",
+                 "url": "https://niconhub.vercel.app"},
+    "rpl": {"aliases": ["rpl"], "label": "RPL",
+            "url": "https://ruet-premier-league.vercel.app"},
+    "nbox": {"aliases": ["nbox tv", "nbox"], "label": "NBox TV",
+             "url": "https://nbox-tv.vercel.app"},
+    "erailway": {"aliases": ["e-railway", "e railway", "erailway"],
+                 "label": "E-Railway", "url": "https://e-railway.vercel.app"},
+}
+SAMPLE_PROJECTS = {
+    "niconhub": {"label": "NIconHub", "path": "~/Documents/niconhub",
+                 "aliases": ["niconhub"], "dev_command": "npm run dev"},
+    "shebaslot-server": {"label": "ShebaSlot Server",
+                         "path": "~/Documents/shebaslot-server",
+                         "aliases": ["shebaslot server"],
+                         "dev_command": "npm run dev"},
+    "jarvis": {"label": "NAssistant", "path": "~/Documents/jarvis",
+               "aliases": ["jarvis project", "project"],
+               "dev_command": "python jarvis.py"},
+}
+
 
 class FakeBrain:
     model = "qwen2.5:3b"
@@ -38,7 +62,10 @@ class FakeTranscriber:
 
 
 def make_core(tmpdir, config_overrides=None):
-    config = jarvis_server.load_config()
+    config = json.loads((BASE / "config.example.json").read_text(encoding="utf-8"))
+    config["websites"].update(SAMPLE_SITES)
+    config["projects"].update(SAMPLE_PROJECTS)
+    config["ai"]["enabled"] = True
     for key, value in (config_overrides or {}).items():
         if isinstance(value, dict) and isinstance(config.get(key), dict):
             config[key].update(value)
@@ -296,7 +323,7 @@ class Phase5Tests(unittest.TestCase):
     def test_backup_dry_run_and_real_copy(self):
         res = self.core.handle("backup nao")
         self.assertIn("Dry-run", res["message"])
-        # Real copy in a temp Jarvis folder.
+        # Real copy in a temp NAssistant folder.
         root = Path(self.tmp.name)
         jarvis_dir = root / "jarvis"
         (jarvis_dir / "data").mkdir(parents=True)
@@ -341,8 +368,16 @@ class Phase5Tests(unittest.TestCase):
             self.assertFalse(tray.start_tray(self.core))
 
     def test_old_config_gets_phase45_defaults(self):
-        config = jarvis_server.load_config()
+        old = Path(self.tmp.name) / "old"
+        old.mkdir()
+        (old / "config.json").write_text(
+            '{"projects": {"niconhub": {"label": "NIconHub",'
+            ' "path": "G:/PH/Test/niconhub", "aliases": ["niconhub"],'
+            ' "dev_command": "npm run dev"}}}', encoding="utf-8")
+        config = jarvis_server.load_config(old)
+        # The owner's own projects survive; generic defaults merge in.
         self.assertIn("niconhub", config["projects"])
+        self.assertIn("my-project", config["projects"])
         self.assertIn("routine", config)
         self.assertFalse(config["tray"]["enabled"])
         self.assertTrue(config["tts"]["phone_voice"])

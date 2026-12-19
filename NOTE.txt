@@ -1,7 +1,61 @@
-Jarvis Phase 4 + 5 — PC-র কাজ + সাজানো + বাইরে থেকে চালানোর প্রস্তুতি
+NAssistant — তোমার নিজের PC assistant (সবার জন্য, 100% local ও free)
 ====================================================================
 
-Phase 4-তে Jarvis PC-র অনেক কাজ শিখলো, Phase 5-এ এলো auto-start,
+নতুন ব্যবহারকারী? প্রথমে এইটুকুই যথেষ্ট (Quick Start)
+--------------------------------------------------------------------
+১) Python 3.10+ না থাকলে python.org থেকে install করো,
+   install-এর সময় "Add python.exe to PATH" tick দিও।
+২) GitHub থেকে NAssistant download করে unzip করো
+   (Code -> Download ZIP), folder-টা যেকোনো জায়গায় রাখো।
+৩) Folder-এর ভিতরে setup.bat-এ double-click করো। এটা Python
+   যাচাই করবে, config.json বানাবে, voice-এর package install
+   করবে, Desktop-এ NAssistant icon বানাবে, আর phone voice চাও
+   কিনা জিজ্ঞেস করবে। আবার চালালেও ক্ষতি নেই, তোমার setting
+   মুছবে না।
+৪) Desktop-এর NAssistant icon-এ double-click করো। Browser-এ
+   http://127.0.0.1:8765 খুলবে। 'help' লিখলে সব command দেখাবে।
+   যেমন: chrome kholo, somoy koto, ram koto free, volume 50 koro
+
+Phone দিয়ে voice command চাইলে setup.bat আবার চালিয়ে phone
+প্রশ্নে y দাও — wizard নাম, PIN, certificate আর phone-এ
+certificate বসানোর ধাপ একে একে বলে দেবে। বিস্তারিত নিচে আছে।
+কোনো data PC-র বাইরে যাবে না, কোনো account/API key লাগবে না।
+
+ভাষা আর theme: NAssistant-এর page-এর উপরে ভাষা বাছার ঘর আছে —
+বাংলা / English / Banglish, আর পাশে Dark/Light theme button।
+যেটা বাছবে সেটা config.json-এ (ui.language / ui.theme) মনে
+থাকবে, PC আর phone দুটোতেই একই দেখাবে। Command সবসময়ই
+বাংলা, Banglish, English — তিন ভাষাতেই চলবে।
+
+নিরাপদ কিনা? ভয় ছাড়া ব্যবহার করো
+--------------------------------------------------------------------
+NAssistant তোমার নিজের PC-র ভেতরেই চলে। কোনো data বাইরে যায়
+না, কোনো account/API key লাগে না, setup-এর পর internet ছাড়াই
+সব command চলে।
+🟢 সাধারণ কাজ (app খোলা, volume, note, reminder) সরাসরি হয়।
+🟡 Shutdown, app বন্ধ, dev server — আগে তোমাকে জিজ্ঞেস করে,
+   তুমি হ্যাঁ বললেই করে।
+🔴 File delete, format, password/OTP, payment/bank/bKash,
+   registry — এগুলো কখনোই করে না, বললেও না।
+⛔ Emergency Stop button চাপলেই সব থেমে যায়।
+Phone mode default বন্ধ; চালু করলে PIN + HTTPS লাগে।
+তোমার setting/PIN, note, certificate সব এই folder-এই থাকে,
+GitHub-এ কখনো ওঠে না। পছন্দ না হলে folder delete করলেই সব
+শেষ। বিস্তারিত SECURITY.md file-এ পড়ো।
+
+নিজের app/website/project যোগ করতে config.json বদলাও
+(projects-এ my-project উদাহরণটা নিজের folder-এর path দিয়ে
+বদলে নাও)। config.json, data, certs কখনো GitHub-এ উঠবে না।
+
+====================================================================
+নিচে পুরোনো phase অনুযায়ী বিস্তারিত guide (update, command,
+বাইরে থেকে চালানো, সমস্যা সমাধান)।
+====================================================================
+
+NAssistant Phase 4 + 5 — PC-র কাজ + সাজানো + বাইরে থেকে চালানোর প্রস্তুতি
+====================================================================
+
+Phase 4-তে NAssistant PC-র অনেক কাজ শিখলো, Phase 5-এ এলো auto-start,
 tray icon, backup, phone-এর আসল বাংলা voice, আর বাইরে থেকে চালানোর
 (Tailscale + RustDesk) পুরো guide। সব আগের মতোই 100% free আর local —
 কোনো data PC-র বাইরে যাবে না। নতুন কোনো pip install লাগবে না।
@@ -23,25 +77,25 @@ routine, tray, backup, phone voice) code নিজে থেকে default ব�
 তারপর আগের মতোই চালাও:
   python jarvis.py
 Browser-এ http://127.0.0.1:8765 খুলবে। Phone থেকেও আগের ঠিকানাতেই
-(https://192.168.1.103:8765, একই WiFi, PIN দিয়ে) চলবে।
+(https://<তোমার-PC-র-WiFi-ঠিকানা>:8765, একই WiFi, PIN দিয়ে) চলবে।
 
 
 ২) Phase 4 — নতুন PC-র কাজের command
 --------------------------------------
 সব command type করে বা phone-এ মুখে বললেই চলবে (বাংলা/Banglish/English)।
 
-Project (তোমার G:\PH\Test-এর folder ধরে বসানো আছে):
-  niconhub project kholo     -> VS Code-এ NIconHub project খুলবে
-  niconhub folder kholo      -> Explorer-এ folder খুলবে
-  niconhub run koro          -> dev server নতুন terminal-এ চালু হবে
+Project (config.json-এর projects-এ নিজের folder বসাও; উদাহরণ):
+  my project kholo           -> VS Code-এ তোমার project খুলবে
+  my project folder kholo    -> Explorer-এ folder খুলবে
+  my project run koro        -> dev server নতুন terminal-এ চালু হবে
                                 (আগে অনুমতি চাইবে; বন্ধ করতে ওই
                                 terminal-এ Ctrl+C)
   একইভাবে: jarvis, e-railway, nbox tv, rpl, caresync,
   shebaslot client, shebaslot server, pgcr (padma college), web ide
-  শুধু "niconhub kholo" বললে আগের মতো website-ই খুলবে।
+  শুধু website-এর নাম বললে (যেমন "youtube kholo") website-ই খুলবে।
   কোনো project-এর folder অন্য জায়গায় থাকলে config.json-এ
   "projects"-এর ভেতর ওই project-এর "path" ঠিক করে দাও। Folder না
-  পেলে Jarvis বাংলায় বলে দেবে কোন ঠিকানায় খুঁজেছে।
+  পেলে NAssistant বাংলায় বলে দেবে কোন ঠিকানায় খুঁজেছে।
 
 Folder / drive:
   downloads kholo / documents kholo / desktop kholo
@@ -53,14 +107,14 @@ Volume:
   volume koto ache     -> এখন কত % আছে বলবে
   volume baraw / komaw / mute koro আগের মতোই আছে।
 
-Reminder (PC speaker-এ মুখে বলবে, Jarvis বন্ধ থাকলে চালু হওয়ার পর):
+Reminder (PC speaker-এ মুখে বলবে, NAssistant বন্ধ থাকলে চালু হওয়ার পর):
   10 minute por mone koriye dao deploy korte hobe
   1 ghonta por reminder dao class ache
   kal sokal 9 tay reminder dao class ache
   ajke rat 9:30 tay reminder dao ghumate hobe
   reminder dekhao      -> বসানো reminder-এর তালিকা
   reminder batil koro  -> সব reminder বাতিল
-  Reminder database-এ থাকে, PC/Jarvis restart হলেও হারাবে না।
+  Reminder database-এ থাকে, PC/NAssistant restart হলেও হারাবে না।
 
 Shutdown timer:
   30 minute por pc off koro   -> অনুমতি চেয়ে timer বসাবে
@@ -92,11 +146,11 @@ File খুলে দেওয়া:
 
 ৩) Phase 5 — auto-start, tray, backup, phone voice
 -----------------------------------------------------
-Auto-start (PC login করলেই Jarvis নিজে চালু):
+Auto-start (PC login করলেই NAssistant নিজে চালু):
   jarvis folder-এ terminal খুলে একবার চালাও:
     python scripts/setup_autostart.py
   এটা তোমার নিজের Startup folder-এ ছোট্ট একটা launcher বসাবে
-  (admin লাগবে না)। Login-এ Jarvis পেছনে চালু হবে, browser নিজে
+  (admin লাগবে না)। Login-এ NAssistant পেছনে চালু হবে, browser নিজে
   খুলবে না — দরকার হলে http://127.0.0.1:8765 খুললেই হবে।
   বন্ধ করতে:  python scripts/setup_autostart.py --remove
   আছে কিনা:   python scripts/setup_autostart.py --status
@@ -104,18 +158,18 @@ Auto-start (PC login করলেই Jarvis নিজে চালু):
 Tray icon (ঘড়ির পাশে ছোট icon, menu: খোলো/Stop/Resume/বন্ধ):
   Default-এ বন্ধ। চালু করতে config.json-এ যোগ করো:
     "tray": {"enabled": true}
-  তারপর Jarvis আবার চালাও। Icon না এলে চিন্তা নেই — Jarvis এমনিতেই
+  তারপর NAssistant আবার চালাও। Icon না এলে চিন্তা নেই — NAssistant এমনিতেই
   চলবে, tray শুধু সুবিধার জন্য।
 
 Backup:
   backup nao   বললেই config.json (PIN সহ), note/reminder/log-এর
   database আর certs folder-এর copy যাবে:
-    Documents\JarvisBackup\<তারিখ_সময়>\
+    Documents\NAssistantBackup\<তারিখ_সময়>\
   সাবধান: backup-এ তোমার PIN আর certificate-এর গোপন key আছে —
   কাউকে পাঠিও না, GitHub বা cloud-এ তুলো না।
-  ফিরিয়ে আনতে (নতুন Windows/Jarvis-এ): backup থেকে config.json
+  ফিরিয়ে আনতে (নতুন Windows/NAssistant-এ): backup থেকে config.json
   আর certs folder jarvis folder-এ, jarvis.db data folder-এ বসিয়ে
-  Jarvis চালালেই আগের সব ফিরে আসবে।
+  NAssistant চালালেই আগের সব ফিরে আসবে।
 
 Phone-এর আসল বাংলা voice:
   Phone থেকে command দিলে এখন উত্তর phone-এর নিজের বাংলা voice-এ
@@ -123,7 +177,7 @@ Phone-এর আসল বাংলা voice:
   voice থাকতে হবে। Android-এ সাধারণত Google-এর বাংলা voice
   download করা থাকলে চলে (Settings > Text-to-speech থেকে বাংলা
   voice download করে নিতে পারো — একবারই)।
-  সতর্কতা: যেই voice internet দিয়ে কথা বলে (cloud voice), Jarvis
+  সতর্কতা: যেই voice internet দিয়ে কথা বলে (cloud voice), NAssistant
   সেটা ব্যবহার করবে না — উত্তর-এর লেখা phone-এর বাইরে যেতে দেবে না।
   Local বাংলা voice না থাকলে আগের মতো PC speaker-ই উত্তর বলবে।
   বন্ধ করতে config.json-এ: "tts": {"phone_voice": false}
@@ -132,7 +186,7 @@ Phone-এর আসল বাংলা voice:
 
 ৪) বাইরে থেকে PC চালানো (Tailscale + RustDesk)
 -------------------------------------------------
-বাসায় PC চালু রেখে বাইরে থেকে phone দিয়ে Jarvis চালাতে আর পুরো
+বাসায় PC চালু রেখে বাইরে থেকে phone দিয়ে NAssistant চালাতে আর পুরো
 PC-র screen দেখতে এই ব্যবস্থা। Router-এ কোনো port খুলতে হবে না —
 Tailscale তোমার PC আর phone-এর মধ্যে গোপন সুড়ঙ্গ (encrypted
 tunnel) বানায়, বাইরের কেউ ঢুকতে পারবে না।
@@ -147,15 +201,15 @@ tunnel) বানায়, বাইরের কেউ ঢুকতে পা�
   PC-র Tailscale ঠিকানা দেখতে PC-তে চালাও:  tailscale ip -4
   (100. দিয়ে শুরু হওয়া ঠিকানা, যেমন 100.101.102.103)
 
-ধাপ ২ — বাইরে থেকে Jarvis panel:
+ধাপ ২ — বাইরে থেকে NAssistant panel:
   Phone-এর browser-এ খোলো:  https://<PC-র Tailscale ঠিকানা>:8765
   PIN আগেরটাই লাগবে। একটা ঝামেলা আছে: তোমার mkcert certificate
-  বানানো হয়েছিল বাসার WiFi ঠিকানার (192.168.1.103) জন্য, তাই
+  বানানো হয়েছিল বাসার WiFi ঠিকানার জন্য, তাই
   Tailscale ঠিকানায় browser "not private" সতর্কতা দেখাতে পারে আর
   mic চলবে না। সমাধান — certificate আবার বানাও, এবার সব ঠিকানা
   একসাথে দিয়ে (jarvis folder-এ, mkcert-এর পুরো ঠিকানা লাগতে পারে):
-    mkcert -cert-file certs/jarvis.pem -key-file certs/jarvis-key.pem 192.168.1.103 <Tailscale ঠিকানা> localhost 127.0.0.1
-  তারপর Jarvis বন্ধ করে আবার চালাও। Phone-এ CA আগেই বসানো আছে,
+    mkcert -cert-file certs/jarvis.pem -key-file certs/jarvis-key.pem <বাসার WiFi ঠিকানা> <Tailscale ঠিকানা> localhost 127.0.0.1
+  তারপর NAssistant বন্ধ করে আবার চালাও। Phone-এ CA আগেই বসানো আছে,
   নতুন করে কিছু বসাতে হবে না। এরপর বাসায় WiFi ঠিকানায় আর বাইরে
   Tailscale ঠিকানায় — দুই জায়গাতেই mic চলবে।
 
@@ -173,10 +227,10 @@ tunnel) বানায়, বাইরের কেউ ঢুকতে পা�
 
 নিরাপত্তার তালিকা (বাইরে থেকে চালানোর আগে):
   [ ] Tailscale account-এ শক্ত password + 2-step verification
-  [ ] Jarvis-এর PIN শক্ত (1234 জাতীয় নয়), কাউকে বলো না
+  [ ] NAssistant-এর PIN শক্ত (1234 জাতীয় নয়), কাউকে বলো না
   [ ] RustDesk-এর permanent password শক্ত, কারো সাথে share নয়
-  [ ] বাইরে যাওয়ার আগে PC lock করে যাও (Jarvis-কে "pc lock koro"
-      বললেও হবে) — Jarvis আর RustDesk lock অবস্থাতেও চলবে
+  [ ] বাইরে যাওয়ার আগে PC lock করে যাও (NAssistant-কে "pc lock koro"
+      বললেও হবে) — NAssistant আর RustDesk lock অবস্থাতেও চলবে
   [ ] Router-এ port forwarding কখনোই নয়
   [ ] PC আর বাসার internet চালু থাকতে হবে; PC পুরো বন্ধ থাকলে
       বাইরে থেকে চালু করা যাবে না (এটা আগেই ঠিক করা ছিল)
@@ -194,22 +248,22 @@ Brain (AI) শুধু প্রশ্নের উত্তর দেয়, �
 ৬) সমস্যা হলে
 ---------------
 - "project folder পেলাম না": config.json-এ projects-এ ওই project-এর
-  path ঠিক করো (আসল folder যেখানে আছে), Jarvis আবার চালাও।
-- "niconhub run koro"-তে terminal খুলে error: ওই project folder-এ
+  path ঠিক করো (আসল folder যেখানে আছে), NAssistant আবার চালাও।
+- "my project run koro"-তে terminal খুলে error: ওই project folder-এ
   package.json আছে কিনা আর npm install করা আছে কিনা দেখো।
-- Reminder সময়মতো বললো না: Jarvis চালু ছিল তো? বন্ধ থাকলে চালু
+- Reminder সময়মতো বললো না: NAssistant চালু ছিল তো? বন্ধ থাকলে চালু
   হওয়ার সাথে সাথে বলে দেবে। PC sleep-এ থাকলে জাগার পর বলবে।
 - Volume ঠিকমতো বসলো না: একবার "volume 50 koro" আবার বলো; তবু
   না হলে taskbar-এর speaker icon থেকে হাতে বসাও, আমাকে জানাও।
 - Phone-এ বাংলা voice আসছে না, PC বলছে: phone-এ local বাংলা
   voice নেই/download করা নেই। Settings > Text-to-speech-এ বাংলা
-  voice download করো, তারপর Jarvis-এর page phone-এ আবার খোলো।
-- Auto-start-এ Jarvis চালু হচ্ছে না: python scripts/setup_autostart.py
+  voice download করো, তারপর NAssistant-এর page phone-এ আবার খোলো।
+- Auto-start-এ NAssistant চালু হচ্ছে না: python scripts/setup_autostart.py
   --status দিয়ে দেখো launcher আছে কিনা; থাকলে ওই file double-click
   করে দেখো error আসে কিনা।
-- Tray icon আসছে না: config-এ tray enabled true করে Jarvis আবার
-  চালাও; তবু না এলে বাদ দাও, Jarvis-এর কাজে কোনো ক্ষতি নেই।
-- বাইরে থেকে Jarvis খুলছে না: PC আর phone দুটোতেই Tailscale চালু
+- Tray icon আসছে না: config-এ tray enabled true করে NAssistant আবার
+  চালাও; তবু না এলে বাদ দাও, NAssistant-এর কাজে কোনো ক্ষতি নেই।
+- বাইরে থেকে NAssistant খুলছে না: PC আর phone দুটোতেই Tailscale চালু
   আছে কিনা, PC চালু আছে কিনা, ঠিকানা 100. দিয়ে শুরু কিনা দেখো।
-- আগের phase-এর সমস্যা (mic, PIN, brain): আগের নিয়মই — Jarvis
+- আগের phase-এর সমস্যা (mic, PIN, brain): আগের নিয়মই — NAssistant
   আবার চালু, একই WiFi, brain test দিয়ে দেখো Ollama চলছে কিনা।

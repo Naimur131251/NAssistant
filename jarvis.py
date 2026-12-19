@@ -1,4 +1,4 @@
-"""Jarvis Phase 4+5 — PC work, reminders, backup, phone Bangla voice, remote-ready.
+"""NAssistant Phase 4+5 — PC work, reminders, backup, phone Bangla voice, remote-ready.
 
 Default: binds to 127.0.0.1 only, nothing outside this PC can reach it.
 Phone mode (config lan.enabled) binds the home WiFi with HTTPS and a
@@ -31,49 +31,22 @@ from storage import Storage
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Safe defaults so an old Phase 1/2 config.json works unchanged:
-# LAN stays OFF until Coder turns it on and sets his own PIN.
-# AI brain defaults to a small CPU-friendly local model via Ollama;
-# if Ollama is not installed yet, questions get Bangla setup steps
-# and every Phase 1/2 command keeps working exactly as before.
-# Phase 4: Coder's projects under G:\PH\Test — edit paths in config.json
-# if a folder lives elsewhere; missing folder gives a Bangla error.
+# Safe defaults so an old config.json works unchanged and a fresh
+# download works out of the box: LAN stays OFF until the owner turns
+# it on and sets their own PIN, the optional AI brain stays OFF until
+# Ollama is installed, and the only default project is a generic
+# example you point at your own folder in config.json.
 DEFAULT_PROJECTS = {
-    "niconhub": {"label": "NIconHub", "path": r"G:\PH\Test\niconhub",
-                 "aliases": ["niconhub", "n icon hub", "এনআইকনহাব"],
-                 "dev_command": "npm run dev"},
-    "jarvis": {"label": "Jarvis", "path": r"G:\PH\Test\jarvis",
-               "aliases": ["jarvis project", "জার্ভিস", "project"],
-               "dev_command": "python jarvis.py"},
-    "e-railway": {"label": "E-Railway", "path": r"G:\PH\Test\e-railway",
-                  "aliases": ["e-railway", "e railway", "erailway",
-                              "ই-রেলওয়ে"],
-                  "dev_command": "npm run dev"},
-    "nbox-tv": {"label": "NBox TV", "path": r"G:\PH\Test\nbox-tv",
-                "aliases": ["nbox tv", "nbox", "এনবক্স টিভি"],
-                "dev_command": "npm run dev"},
-    "rpl": {"label": "RPL", "path": r"G:\PH\Test\rpl",
-            "aliases": ["rpl", "আরপিএল"], "dev_command": "npm run dev"},
-    "caresync": {"label": "CareSync", "path": r"G:\PH\Test\caresync",
-                 "aliases": ["caresync", "care sync", "কেয়ারসিঙ্ক"],
-                 "dev_command": "npm run dev"},
-    "shebaslot-client": {
-        "label": "ShebaSlot Client", "path": r"G:\PH\Test\shebaslot-client",
-        "aliases": ["shebaslot client", "sheba slot client"],
-        "dev_command": "npm run dev"},
-    "shebaslot-server": {
-        "label": "ShebaSlot Server", "path": r"G:\PH\Test\shebaslot-server",
-        "aliases": ["shebaslot server", "sheba slot server"],
-        "dev_command": "npm run dev"},
-    "pgcr": {"label": "Padma College (PGCR)", "path": r"G:\PH\Test\pgcr",
-             "aliases": ["pgcr", "padma college", "পদ্মা কলেজ"],
-             "dev_command": "npm run dev"},
-    "web-ide": {"label": "Web IDE", "path": r"G:\PH\Test\web-ide",
-                "aliases": ["web ide", "web-ide", "ওয়েব আইডিই"],
-                "dev_command": "npm run dev"},
+    "my-project": {
+        "label": "My Project",
+        "path": "~/Documents/my-project",
+        "aliases": ["my project", "amar project", "আমার প্রজেক্ট"],
+        "dev_command": "npm run dev",
+    },
 }
 
 CONFIG_DEFAULTS = {
+    "ui": {"theme": "dark", "language": "bn"},
     "voice": {"model": "base", "language": "auto", "beam_size": 3,
               "max_audio_mb": 10},
     "tts": {"mode": "sapi", "voice": "", "rate": 0,
@@ -82,10 +55,10 @@ CONFIG_DEFAULTS = {
     "routine": {"apps": ["vscode", "chrome"], "sites": ["github"],
                 "close_apps": ["chrome"]},
     "tray": {"enabled": False},
-    "backup": {"folder": "~/Documents/JarvisBackup"},
+    "backup": {"folder": "~/Documents/NAssistantBackup"},
     "lan": {"enabled": False, "pin": "CHANGE-ME",
             "cert_file": "certs/jarvis.pem", "key_file": "certs/jarvis-key.pem"},
-    "ai": {"enabled": True, "model": "qwen2.5:3b",
+    "ai": {"enabled": False, "model": "qwen2.5:3b",
            "url": "http://127.0.0.1:11434", "max_tokens": 220,
            "temperature": 0.4, "timeout_seconds": 180,
            "history_turns": 6, "keep_alive": "30m"},
@@ -93,19 +66,82 @@ CONFIG_DEFAULTS = {
 BLOCKED_PINS = {"", "CHANGE-ME", "1234", "0000", "1111", "password"}
 
 
-def load_config():
-    with open(BASE_DIR / "config.json", encoding="utf-8") as f:
+def ensure_config(base_dir=None):
+    """Create config.json on first run; never overwrite an existing one.
+
+    Copies config.example.json when present, otherwise writes the safe
+    built-in defaults. Returns (path, created_bool).
+    """
+    base = Path(base_dir) if base_dir else BASE_DIR
+    target = base / "config.json"
+    if target.is_file():
+        return target, False
+    example = base / "config.example.json"
+    if example.is_file():
+        target.write_bytes(example.read_bytes())
+    else:
+        minimal = {"owner_name": "", "port": 8765,
+                   "apps": {}, "websites": {}}
+        for section, defaults in CONFIG_DEFAULTS.items():
+            minimal[section] = json.loads(json.dumps(defaults))
+        target.write_text(json.dumps(minimal, ensure_ascii=False, indent=2),
+                          encoding="utf-8")
+    print("NAssistant first run: config.json তৈরি করে দিলাম।")
+    print("Desktop-এর NAssistant icon বা start.bat দিয়ে চালাও, তারপর "
+          "http://127.0.0.1:8765 খোলো।")
+    print("Phone voice চাইলে setup.bat আবার চালিয়ে phone mode বেছে নাও, "
+          "বা NOTE.txt দেখো।")
+    return target, True
+
+
+def load_config(base_dir=None):
+    path, _created = ensure_config(base_dir)
+    with open(path, encoding="utf-8") as f:
         config = json.load(f)
+    config.setdefault("owner_name", "")
+    config.setdefault("apps", {})
+    config.setdefault("websites", {})
     for section, defaults in CONFIG_DEFAULTS.items():
         merged = dict(defaults)
         merged.update(config.get(section) or {})
         config[section] = merged
+    # UI choices: only known values, anything else falls back safely.
+    if config["ui"].get("theme") not in ("dark", "light"):
+        config["ui"]["theme"] = "dark"
+    if config["ui"].get("language") not in ("bn", "en", "banglish"):
+        config["ui"]["language"] = "bn"
     # Environment overrides (handy for tests / one-off runs).
     if os.environ.get("JARVIS_LAN") == "1":
         config["lan"]["enabled"] = True
     if os.environ.get("JARVIS_PIN"):
         config["lan"]["pin"] = os.environ["JARVIS_PIN"]
     return config
+
+
+def save_ui_settings(config, theme=None, language=None, base_dir=None):
+    """Persist UI theme/language to config.json; returns the ui dict.
+
+    Only the ui section is touched — PIN, projects and every other
+    setting stay exactly as they were. Invalid values are ignored.
+    """
+    ui = config.setdefault("ui", {"theme": "dark", "language": "bn"})
+    if theme in ("dark", "light"):
+        ui["theme"] = theme
+    if language in ("bn", "en", "banglish"):
+        ui["language"] = language
+    base = Path(base_dir) if base_dir else BASE_DIR
+    path = base / "config.json"
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8")) \
+            if path.is_file() else {}
+    except (ValueError, UnicodeDecodeError):
+        saved = {}
+    saved_ui = dict(saved.get("ui") or {})
+    saved_ui.update(ui)
+    saved["ui"] = saved_ui
+    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+    return ui
 
 
 def lan_problem(config):
@@ -118,7 +154,7 @@ def lan_problem(config):
         return (
             "Phone mode (LAN) চালু করা যাচ্ছে না: config.json-এ lan.pin-এ "
             "নিজের একটা PIN বসাও (কমপক্ষে 4 সংখ্যা, 1234 চলবে না)। "
-            "PIN ছাড়া বাসার WiFi-তে Jarvis খুলে দেওয়া নিরাপদ নয়।"
+            "PIN ছাড়া বাসার WiFi-তে NAssistant খুলে দেওয়া নিরাপদ নয়।"
         )
     return None
 
@@ -211,7 +247,7 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                                              "1 মিনিট পর আবার চেষ্টা করো।"}, 429)
             else:
                 self._send_json(
-                    {"ok": False, "message": "PIN লাগবে। Jarvis-এর PIN দাও।"}, 401)
+                    {"ok": False, "message": "PIN লাগবে। NAssistant-এর PIN দাও।"}, 401)
             return False
 
         def _send_json(self, payload, status=200):
@@ -274,6 +310,10 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                 self._send_json(core.handle(
                     str(data.get("text", "")), source=self._source(),
                     phone_voice_ok=self._phone_voice_ok()))
+            elif parsed.path == "/api/settings":
+                ui = save_ui_settings(config, theme=data.get("theme"),
+                                      language=data.get("language"))
+                self._send_json({"ok": True, "ui": ui})
             elif parsed.path == "/api/confirm":
                 self._send_json(core.confirm(str(data.get("id", "")), bool(data.get("accept"))))
             elif parsed.path == "/api/stop":
@@ -290,6 +330,14 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
                                  "message": "কোনো voice পেলাম না। আবার বলো।"}, 400)
                 return
             if length > max_audio:
+                # Drain the body first so the client gets the 413
+                # instead of a broken pipe while still sending.
+                remaining = length
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
                 self._send_json(
                     {"ok": False, "transcript": "",
                      "message": "Voice-টা অনেক বড়। 60 সেকেন্ডের মধ্যে "
@@ -353,7 +401,7 @@ def main():
     try:
         server = ThreadingHTTPServer((bind_host, port), make_handler(core, config))
     except OSError:
-        # Port busy: Jarvis already running thakle setai khule dao,
+        # Port busy: NAssistant already running thakle setai khule dao,
         # onno kichu thakle porishkar kore bolo, traceback na.
         try:
             ctx = ssl._create_unverified_context() if use_https else None
@@ -363,7 +411,7 @@ def main():
         except Exception:
             already = False
         if already:
-            print(f"Jarvis আগেই চালু আছে: {url}")
+            print(f"NAssistant আগেই চালু আছে: {url}")
             if os.environ.get("JARVIS_NO_BROWSER") != "1":
                 webbrowser.open(url)
         else:
@@ -376,7 +424,7 @@ def main():
         context.load_cert_chain(certfile=cert_file, keyfile=key_file)
         server.socket = context.wrap_socket(server.socket, server_side=True)
 
-    print(f"Jarvis চালু হয়েছে: {url}")
+    print(f"NAssistant চালু হয়েছে: {url}")
     if lan_enabled:
         ip = _lan_ip()
         if ip:
@@ -391,16 +439,16 @@ def main():
             if start_tray(core, url):
                 print("Tray icon চালু হয়েছে (ঘড়ির পাশে)।")
             else:
-                print("Tray icon চালু করা গেল না, Jarvis এমনিতেই চলবে।")
+                print("Tray icon চালু করা গেল না, NAssistant এমনিতেই চলবে।")
         except Exception:
-            print("Tray icon চালু করা গেল না, Jarvis এমনিতেই চলবে।")
+            print("Tray icon চালু করা গেল না, NAssistant এমনিতেই চলবে।")
     print("বন্ধ করতে এই window-তে Ctrl+C চাপো।")
     if os.environ.get("JARVIS_NO_BROWSER") != "1":
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nJarvis বন্ধ হলো।")
+        print("\nNAssistant বন্ধ হলো।")
     finally:
         server.server_close()
 

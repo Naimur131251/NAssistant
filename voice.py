@@ -1,4 +1,4 @@
-"""Jarvis Phase 2 voice: local speech-to-text + local voice reply.
+"""NAssistant Phase 2 voice: local speech-to-text + local voice reply.
 
 Speech-to-text: faster-whisper running on this PC's CPU (int8).
 The model downloads once on first voice use; after that it is fully
@@ -20,10 +20,10 @@ import threading
 IS_WINDOWS = sys.platform.startswith("win")
 
 PIP_HINT = (
-    "Voice শোনার জন্য faster-whisper install করা নেই। Jarvis folder-এ "
+    "Voice শোনার জন্য faster-whisper install করা নেই। NAssistant folder-এ "
     "terminal খুলে এই command চালাও:\n"
     "pip install -r requirements.txt\n"
-    "তারপর Jarvis আবার চালু করে voice command দাও। "
+    "তারপর NAssistant আবার চালু করে voice command দাও। "
     "প্রথমবার model download হবে (একবারই internet লাগবে), "
     "এরপর পুরোপুরি offline চলবে।"
 )
@@ -36,7 +36,7 @@ class VoiceUnavailable(Exception):
 # --- Bangla script -> Banglish, for the spoken voice only -------------
 # Windows usually has no Bangla SAPI voice, so an English voice skips
 # Bangla script entirely. Converting the spoken text to Banglish
-# ("ami Jarvis, somoy koto") lets the English voice pronounce it.
+# ("ami NAssistant, somoy koto") lets the English voice pronounce it.
 # The on-screen reply stays in Bangla script; only speech changes.
 _BN_VOWELS = {
     "অ": "o", "আ": "a", "ই": "i", "ঈ": "i", "উ": "u", "ঊ": "u",
@@ -207,7 +207,7 @@ class Transcriber:
                 beam_size=self.beam_size,
                 vad_filter=True,
                 initial_prompt=(
-                    "Jarvis, vs code kholo, chrome kholo, volume baraw, "
+                    "NAssistant, vs code kholo, chrome kholo, volume baraw, "
                     "somoy koto, note rakho, screenshot nao, stop, resume. "
                     "জার্ভিস, ভলিউম বাড়াও, সময় কত, নোট রাখো।"
                 ),
@@ -225,7 +225,7 @@ class Transcriber:
 class Speaker:
     """Windows SAPI voice reply. Non-blocking; stop() kills speech."""
 
-    TEST_PHRASE = "আসসালামু আলাইকুম Coder, আমি Jarvis। আমার voice শুনতে পাচ্ছো তো?"
+    TEST_PHRASE = "আসসালামু আলাইকুম, আমি NAssistant। আমার voice শুনতে পাচ্ছো তো?"
 
     def __init__(self, config, dry_run=False):
         tts_cfg = (config or {}).get("tts", {}) or {}

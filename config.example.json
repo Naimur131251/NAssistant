@@ -122,7 +122,7 @@
     }
   },
   "backup": {
-    "folder": "~/Documents/JarvisBackup"
+    "folder": "~/Documents/NAssistantBackup"
   },
   "lan": {
     "cert_file": "certs/jarvis.pem",
@@ -130,108 +130,21 @@
     "key_file": "certs/jarvis-key.pem",
     "pin": "CHANGE-ME"
   },
+  "owner_name": "",
   "port": 8765,
   "project_folders": [
-    "G:\\PH\\Test\\your-project-here"
+    "~/Documents/my-project"
   ],
   "projects": {
-    "caresync": {
+    "my-project": {
       "aliases": [
-        "caresync",
-        "care sync",
-        "কেয়ারসিঙ্ক"
+        "my project",
+        "amar project",
+        "আমার প্রজেক্ট"
       ],
       "dev_command": "npm run dev",
-      "label": "CareSync",
-      "path": "G:\\PH\\Test\\caresync"
-    },
-    "e-railway": {
-      "aliases": [
-        "e-railway",
-        "e railway",
-        "erailway",
-        "ই-রেলওয়ে"
-      ],
-      "dev_command": "npm run dev",
-      "label": "E-Railway",
-      "path": "G:\\PH\\Test\\e-railway"
-    },
-    "jarvis": {
-      "aliases": [
-        "jarvis project",
-        "জার্ভিস",
-        "project"
-      ],
-      "dev_command": "python jarvis.py",
-      "label": "Jarvis",
-      "path": "G:\\PH\\Test\\jarvis"
-    },
-    "nbox-tv": {
-      "aliases": [
-        "nbox tv",
-        "nbox",
-        "এনবক্স টিভি"
-      ],
-      "dev_command": "npm run dev",
-      "label": "NBox TV",
-      "path": "G:\\PH\\Test\\nbox-tv"
-    },
-    "niconhub": {
-      "aliases": [
-        "niconhub",
-        "n icon hub",
-        "এনআইকনহাব"
-      ],
-      "dev_command": "npm run dev",
-      "label": "NIconHub",
-      "path": "G:\\PH\\Test\\niconhub"
-    },
-    "pgcr": {
-      "aliases": [
-        "pgcr",
-        "padma college",
-        "পদ্মা কলেজ"
-      ],
-      "dev_command": "npm run dev",
-      "label": "Padma College (PGCR)",
-      "path": "G:\\PH\\Test\\pgcr"
-    },
-    "rpl": {
-      "aliases": [
-        "rpl",
-        "আরপিএল"
-      ],
-      "dev_command": "npm run dev",
-      "label": "RPL",
-      "path": "G:\\PH\\Test\\rpl"
-    },
-    "shebaslot-client": {
-      "aliases": [
-        "shebaslot client",
-        "sheba slot client"
-      ],
-      "dev_command": "npm run dev",
-      "label": "ShebaSlot Client",
-      "path": "G:\\PH\\Test\\shebaslot-client"
-    },
-    "shebaslot-server": {
-      "aliases": [
-        "shebaslot server",
-        "sheba slot server"
-      ],
-      "dev_command": "npm run dev",
-      "label": "ShebaSlot Server",
-      "path": "G:\\PH\\Test\\shebaslot-server"
-    },
-    "web-ide": {
-      "aliases": [
-        "web ide",
-        "web-ide",
-        "ওয়েব আইডিই"
-      ],
-      "dev_command": "npm run dev",
-      "label": "Web IDE",
-      "path": "G:\\PH\\Test\\web-ide"
+      "label": "My Project",
+      "path": "~/Documents/my-project"
     }
   },
   "routine": {
@@ -256,6 +169,10 @@
     "speak_typed_commands": false,
     "voice": ""
   },
+  "ui": {
+    "language": "bn",
+    "theme": "dark"
+  },
   "voice": {
     "beam_size": 3,
     "language": "auto",
@@ -263,15 +180,13 @@
     "model": "base"
   },
   "websites": {
-    "erailway": {
+    "facebook": {
       "aliases": [
-        "e-railway",
-        "e railway",
-        "erailway",
-        "ই-রেলওয়ে"
+        "facebook",
+        "ফেসবুক"
       ],
-      "label": "E-Railway",
-      "url": "https://e-railway.vercel.app"
+      "label": "Facebook",
+      "url": "https://www.facebook.com"
     },
     "github": {
       "aliases": [
@@ -288,32 +203,6 @@
       ],
       "label": "Google",
       "url": "https://www.google.com"
-    },
-    "nbox": {
-      "aliases": [
-        "nbox tv",
-        "nbox",
-        "এনবক্স টিভি"
-      ],
-      "label": "NBox TV",
-      "url": "https://nbox-tv.vercel.app"
-    },
-    "niconhub": {
-      "aliases": [
-        "niconhub",
-        "n icon hub",
-        "এনআইকনহাব"
-      ],
-      "label": "NIconHub",
-      "url": "https://niconhub.vercel.app"
-    },
-    "rpl": {
-      "aliases": [
-        "rpl",
-        "আরপিএল"
-      ],
-      "label": "RPL",
-      "url": "https://ruet-premier-league.vercel.app"
     },
     "vercel": {
       "aliases": [
