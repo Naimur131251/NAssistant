@@ -29,6 +29,10 @@ optional AI brain is a small local model through Ollama. The only internet
 touches are one-time downloads during setup and websites *you* command
 NAssistant to open.
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 01657c951d9948f557e93b84bc9153873c3323ef
 ## Is it safe?
 
 **Yes — use it without fear.** NAssistant lives inside your own PC,
