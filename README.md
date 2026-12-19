@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="og-banner.png" alt="NAssistant — তোমার নিজের PC assistant, 100% local, free" width="100%">
+  <img src="og-banner.png" alt="NAssistant — your own PC assistant, 100% local, free" width="100%">
 </p>
 
-<p align="center">🌐 <strong>বাংলা</strong> | <a href="README.en.md">English</a></p>
+<p align="center">🌐 <strong>English</strong> | <a href="README.bn.md">বাংলা</a></p>
 
 <h1 align="center">NAssistant</h1>
 
 <p align="center">
-  <strong>তোমার নিজের PC assistant — 100% local, free</strong><br>
-  কোনো cloud নেই। কোনো API key নেই। কোনো data তোমার PC ছেড়ে যায় না।
+  <strong>Your own PC assistant — 100% local, free</strong><br>
+  No cloud. No API key. No data leaves your PC.
 </p>
 
 <p align="center">
@@ -18,225 +18,219 @@
   <img src="https://img.shields.io/badge/cloud-none-5fe8ae.svg" alt="No cloud">
 </p>
 
-NAssistant তোমার **নিজের Windows PC-র ভেতরেই** থাকে। বাসার WiFi দিয়ে
-phone থেকে কথা বলো, বা PC-তে command লেখো — **বাংলা, Banglish বা
-English**-এ — আর সে তোমার আসল PC-র কাজ করে দেয়: app, website আর
-project খোলে, volume নিয়ন্ত্রণ করে, screenshot নেয়, note আর reminder
-রাখে, RAM/disk-এর খবর দেয়, আরও অনেক কিছু।
+NAssistant lives **inside your own Windows PC**. Type a command, or speak
+from your phone over your home WiFi, in **Bangla, Banglish or English** —
+and it does real PC work for you: opens apps, websites and projects,
+controls volume, takes screenshots, keeps notes and reminders, reports
+RAM/disk, and more.
 
-কথা বোঝা (faster-whisper) আর voice উত্তর — দুটোই local-এ চলে।
-ঐচ্ছিক AI brain হলো Ollama দিয়ে চলা ছোট একটা local model। Internet
-শুধু দুই জায়গায় লাগে: setup-এর সময় একবারের download, আর তুমি
-command দিয়ে যে website খুলতে বলো।
+Speech recognition (faster-whisper) and voice replies run locally. The
+optional AI brain is a small local model through Ollama. The only internet
+touches are one-time downloads during setup and websites *you* command
+NAssistant to open.
 
 <p align="center">
   <img src="docs/screenshot.png" alt="NAssistant clean chatbot interface" width="760">
 </p>
 
-## নিরাপদ কিনা?
+## Is it safe?
 
-**হ্যাঁ — ভয় ছাড়া ব্যবহার করতে পারো।** NAssistant তোমার নিজের PC-র
-ভেতরে চলে, তোমার data কোথাও পাঠায় না, আর বিপজ্জনক কাজ হয় অনুমতি
-চেয়ে করে, নয়তো একদমই করে না।
+**Yes — use it without fear.** NAssistant lives inside your own PC,
+sends your data nowhere, and dangerous actions either ask your
+permission first or never happen at all.
 
-| | কী হয় |
+| | What happens |
 |---|---|
-| 🟢 **Green** | সাধারণ কাজ সরাসরি হয় — app/website খোলা, volume, note, reminder, screenshot |
-| 🟡 **Yellow** | আগে তোমাকে জিজ্ঞেস করে — shutdown, restart, app বন্ধ, dev server |
-| 🔴 **Red** | কখনোই করে না — file delete, format, password/OTP, payment/bank/bKash, registry |
+| 🟢 **Green** | Everyday actions run directly — opening apps/websites, volume, notes, reminders, screenshots |
+| 🟡 **Yellow** | Asks you first — shutdown, restart, closing apps, dev server |
+| 🔴 **Red** | Never happens — file delete, format, password/OTP, payment/bank/bKash, registry |
 
-- **তোমার data PC ছেড়ে যায় না:** কোনো cloud, account, API key বা
-  telemetry নেই। Setup-এর পর internet ছাড়াই সব command চলে — নিজে
-  internet বন্ধ করে যাচাই করে দেখতে পারো।
-- **Phone mode default বন্ধ;** চালু করলে PIN + HTTPS লাগে।
-- **⛔ Emergency Stop** যেকোনো সময় সব থামিয়ে দেয়।
-- **পুরোপুরি open source** — code নিজে পড়ে যাচাই করতে পারো। পছন্দ
-  না হলে folder delete করলেই সব শেষ, কিছু থাকে না।
+- **Your data never leaves your PC:** no cloud, account, API key or
+  telemetry. After setup every command works without internet — turn
+  your internet off and check for yourself.
+- **Phone mode is off by default;** turning it on needs a PIN + HTTPS.
+- **⛔ Emergency Stop** stops everything at any time.
+- **Fully open source** — read the code and verify it yourself. If you
+  don't like it, delete the folder and everything is gone, nothing remains.
 
-বিস্তারিত: [SECURITY.md](SECURITY.md) — কী পারে, কী কখনো পারবে না,
-data কোথায় থাকে, কীভাবে পুরোপুরি মুছবে, সব লেখা আছে।
+Details: [SECURITY.md](SECURITY.md) — what it can do, what it can never
+do, where your data lives, and how to remove it completely.
 
-## যা যা পারে
+## Features
 
-- 💬 **Clean এক-page chatbot UI** — animated N logo, conversation
-  flow, কোনো ঘিজিমিজি নেই; menu, settings, safety আর log popup হয়ে আসে
-- 🎙️ **Voice command** — phone থেকে push-to-talk; কথা বলার সময় mic
-  তোমার গলার আওয়াজ অনুযায়ী equalizer animation করে
-- 🗣️ **বাংলা / Banglish / English** — তিন ভাষাতেই command চলে,
-  লিখে হোক বা বলে (`vs code kholo`, `সময় কত`, `open chrome`)
-- 🌐 **Language toggle** — interface বাংলা বা English-এ,
-  ⚙️ settings popup থেকে
-- 🌙 **Dark / Light theme** — তোমার পছন্দ save থাকে, PC আর phone-এ
-  একই দেখায়
-- 🖥️ **আসল PC-র কাজ** — app, website, project (VS Code + dev
-  server), folder/drive, volume, screenshot, PC lock, clipboard
-- 📝 **Note ও reminder** — local SQLite-এ থাকে, restart-এর পরও থাকে
-- 📊 **PC status** — RAM, disk-এর জায়গা, বেশি memory খাওয়া app
-- 🛡️ **Safety level** — green সরাসরি, yellow আগে জিজ্ঞেস করে,
-  red কখনোই না
-- 🔐 **Private phone mode** — PIN + local HTTPS (mkcert),
-  default বন্ধ
-- 🧠 **ঐচ্ছিক local AI brain** — Ollama দিয়ে সাধারণ প্রশ্নের উত্তর,
-  default বন্ধ, PC-র কাজ কখনো নিজে চালায় না
-- 🌍 **ঐচ্ছিক বাইরে থেকে access** — Tailscale tunnel + RustDesk
-  direct IP, router port forwarding ছাড়াই
+- 💬 **Clean one-page chatbot UI** — animated N logo, conversation flow,
+  no clutter; menu, settings, safety and logs open as popups
+- 🎙️ **Voice commands** — push-to-talk from your phone; while you speak,
+  the mic animates with an equalizer that follows your voice
+- 🗣️ **Bangla / Banglish / English** — commands work in all three,
+  typed or spoken (`vs code kholo`, `সময় কত`, `open chrome`)
+- 🌐 **Language toggle** — interface in বাংলা or English, from the
+  ⚙️ settings popup
+- 🌙 **Dark / Light theme** — your choice is saved and shared between
+  PC and phone
+- 🖥️ **Real PC work** — apps, websites, projects (VS Code + dev server),
+  folders/drives, volume, screenshot, PC lock, clipboard
+- 📝 **Notes & reminders** — stored locally in SQLite, survive restarts
+- 📊 **PC status** — RAM, disk space, top memory-hungry apps
+- 🛡️ **Safety levels** — green runs, yellow asks first, red never happens
+- 🔐 **Private phone mode** — PIN + local HTTPS (mkcert), off by default
+- 🧠 **Optional local AI brain** — answers general questions via Ollama,
+  off by default, never executes PC actions
+- 🌍 **Optional remote access** — Tailscale tunnel + RustDesk direct IP,
+  no router port forwarding
 
-## শুরু করো (Windows, ~৫ মিনিট)
+## Quick Start (Windows, ~5 minutes)
 
-1. **Python 3.10+ install করো** [python.org](https://www.python.org)
-   থেকে, যদি না থাকে — install-এর সময় **"Add python.exe to PATH"**
-   tick দাও।
-2. **NAssistant download করো** — GitHub-এ **Code → Download ZIP**
-   চেপে যেকোনো জায়গায় unzip করো (যেমন `Documents\NAssistant`)।
-   অথবা clone করো:
+1. **Install Python 3.10+** from [python.org](https://www.python.org)
+   if you don't have it — tick **"Add python.exe to PATH"** during install.
+2. **Download NAssistant** — on GitHub click **Code → Download ZIP** and
+   unzip it anywhere (e.g. `Documents\NAssistant`). Or clone:
    `git clone https://github.com/Naimur131251/NAssistant.git`
-3. Folder-এর ভিতরে **`setup.bat` double-click করো**। সে Python
-   যাচাই করে, তোমার `config.json` বানায়, voice package install করে,
-   **Desktop-এ NAssistant icon** বসায়, আর phone voice mode চাও কিনা
-   জিজ্ঞেস করে। আবার চালানো নিরাপদ; তোমার setting কখনো মুছবে না।
-4. **Desktop-এর NAssistant icon double-click করো।** Browser-এ
-   <http://127.0.0.1:8765> খুলবে। `help` লেখো, বা চেষ্টা করো
-   `chrome kholo`, `somoy koto`, `ram koto free`।
+3. **Double-click `setup.bat`** inside the folder. It checks Python,
+   creates your `config.json`, installs the voice package, puts an
+   **NAssistant icon on your Desktop**, and asks if you want phone voice
+   mode. Safe to re-run; it never overwrites your settings.
+4. **Double-click the Desktop NAssistant icon.** Your browser opens
+   <http://127.0.0.1:8765>. Type `help`, or try `chrome kholo`,
+   `somoy koto`, `ram koto free`.
 
-ব্যস — লেখা command সঙ্গে সঙ্গে চলবে, পুরোপুরি offline।
+That's it — typed commands work immediately, fully offline.
 
-### Interface
+### The interface
 
-সবকিছু **এক page-এই** থাকে — scroll করা লাগে না। Animated logo আর
-নাম উপরে, conversation মাঝখানে, input bar (mic + send) নিচে আটকানো।
+Everything fits on **one page** — no scrolling. The animated logo and
+name sit at the top, the conversation flows in the middle, and the input
+bar (mic + send) stays pinned at the bottom.
 
-- **☰ menu popup** — quick command, সাম্প্রতিক log, Safety,
-  Voice test, Resume আর Emergency Stop
-- **⚙️ settings popup** — 🌐 language toggle (বাংলা ↔ English) আর
+- **☰ menu popup** — quick commands, recent log, Safety, Voice test,
+  Resume and Emergency Stop
+- **⚙️ settings popup** — 🌐 language toggle (বাংলা ↔ English) and
   ☀️ Light / 🌙 Dark theme
-- তোমার language/theme পছন্দ `config.json`-এ save থাকে
-  (`ui.language` / `ui.theme`), তাই PC আর phone সবসময় একই দেখায়।
-  Interface যেই ভাষাতেই থাকুক, command বাংলা, Banglish আর
-  English — তিনটাতেই চলে।
+- Your language/theme choice is saved in `config.json`
+  (`ui.language` / `ui.theme`), so PC and phone always match. Commands
+  work in Bangla, Banglish and English whatever the interface language.
 
-## Phone voice mode (ঐচ্ছিক)
+## Phone voice mode (optional)
 
-একই WiFi-তে থাকা phone থেকে কথা বলে command দাও। `setup.bat` আবার
-চালিয়ে phone-এর প্রশ্নে **y** উত্তর দাও (অথবা চালাও
-`py scripts\setup_wizard.py`)। Wizard তোমার নাম জিজ্ঞেস করে, PIN
-বসায়, PC-র WiFi address খুঁজে বের করে, mkcert install করে, local
-HTTPS certificate বানায়, আর phone-এ সেটা trust করার exact ধাপ
-ছাপিয়ে দেয় (একবারের কাজ)।
+Speak commands from your phone on the same WiFi. Run `setup.bat` again
+and answer **y** to the phone question (or run
+`py scripts\setup_wizard.py`). The wizard asks your name, sets a PIN,
+detects your PC's WiFi address, installs mkcert, creates a local HTTPS
+certificate, and prints the exact steps to trust it on your phone
+(one-time).
 
-তারপর phone-এ `https://<তোমার-pc-ip>:8765` খোলো, PIN দাও, mic
-allow করো, mic button চেপে কথা বলো — কথা বলার সময় equalizer bar
-গুলো তোমার গলা অনুযায়ী নড়বে। উত্তর phone-এর local বাংলা voice-এ
-শোনা যেতে পারে; cloud voice কখনো ব্যবহার হয় না, তাই উত্তরের লেখা
-phone ছেড়ে কোথাও যায় না।
+Then open `https://<your-pc-ip>:8765` on the phone, enter the PIN,
+allow the mic, tap the mic button and talk — the equalizer bars move
+with your voice while you speak. Replies can be spoken by your phone's
+local Bengali voice when available; cloud voices are never used, so
+reply text never leaves your phone.
 
-HTTPS + PIN কেন? Browser শুধু secure page-এই mic allow করে, আর PIN
-তোমার WiFi-র বাকি সবাইকে তোমার PC থেকে দূরে রাখে।
+Why HTTPS + PIN? Browsers only allow the microphone on secure pages,
+and the PIN keeps everyone else on your WiFi out of your PC.
 
-## Command (উদাহরণ — বাংলা / Banglish / English সব চলে)
+## Commands (examples — Bangla / Banglish / English all work)
 
-| কাজ | উদাহরণ |
+| Task | Example |
 |---|---|
-| App খোলা | `vs code kholo`, `chrome kholo`, `open chrome` |
+| Open app | `vs code kholo`, `chrome kholo`, `open chrome` |
 | Website | `youtube kholo`, `github kholo`, `facebook kholo` |
 | Search | `google e react search koro`, `youtube e gan chalao` |
 | Volume | `volume baraw`, `volume 50 koro`, `volume koto ache`, `mute koro` |
 | PC | `screenshot nao`, `pc lock koro`, `ram koto free`, `disk e jayga koto` |
-| সময়/তারিখ | `somoy koto`, `সময় কত`, `ajke tarikh koto` |
+| Time/date | `somoy koto`, `সময় কত`, `ajke tarikh koto` |
 | Note | `note rakho kalke deploy`, `note dekhao` |
 | Reminder | `10 minute por mone koriye dao cha khao`, `kal sokal 9 tay reminder dao …`, `reminder dekhao` |
 | Folder | `downloads kholo`, `documents kholo`, `g drive kholo` |
 | Project | `my project kholo` (VS Code), `my project run koro` (dev server) |
-| File | `file khujo report`, তারপর `prothom file ta kholo` |
+| File | `file khujo report`, then `prothom file ta kholo` |
 | Routine | `kaj suru koro`, `kaj sesh` |
-| Clipboard | `clipboard e ki ache`, `clipboard e rakho <লেখা>` |
+| Clipboard | `clipboard e ki ache`, `clipboard e rakho <text>` |
 | Backup | `backup nao` |
-| থামানো | `stop` … `resume` |
+| Stop | `stop` … `resume` |
 
-নিজের app, website আর project `config.json`-এ যোগ করো
-(`apps`, `websites`, `projects` — `my-project` উদাহরণটা দেখো; তার
-`path`-এ তোমার আসল folder বসাও)। তোমার `config.json`, note,
-reminder, PIN আর certificate কখনো PC ছেড়ে যায় না, gitignored থাকে।
+Add your own apps, websites and projects in `config.json`
+(`apps`, `websites`, `projects` — see the `my-project` example; point
+its `path` at your real folder). Your `config.json`, notes, reminders,
+PIN and certificates never leave your PC and are gitignored.
 
-## Safety level — পুরো control, নিরাপদে
+## Safety levels — full control, safely
 
-- 🟢 **Green** — সরাসরি চলে: app/site/project/folder খোলা, volume,
-  screenshot, note, reminder, backup…
-- 🟡 **Yellow** — আগে তোমাকে জিজ্ঞেস করে: shutdown/restart/sleep,
-  shutdown timer, app বন্ধ করা, dev server বা terminal command চালানো।
-- 🔴 **Red** — সবসময় বন্ধ: permanent delete, format,
-  password/OTP, payment/bank/bKash, registry/system বদল।
+- 🟢 **Green** — runs directly: open app/site/project/folder, volume,
+  screenshot, notes, reminders, backup…
+- 🟡 **Yellow** — asks you first: shutdown/restart/sleep, shutdown
+  timer, closing an app, running a dev server or terminal command.
+- 🔴 **Red** — always blocked: permanent delete, format,
+  password/OTP, payment/bank/bKash, registry/system changes.
 
-আরও আছে: Emergency Stop button (☰ menu-তে), local activity log
-(SQLite, শুধু তোমার PC-তে), secret-file blocklist (`.env`, keystore
-আর credential কখনো search বা খোলা হয় না), phone mode-এ PIN
-rate-limiting, আর admin rights লাগে না। AI brain চালু থাকলেও সে
-শুধু *উত্তর* দেয় — PC-র কাজ কখনো চালাতে পারে না।
+Plus: an Emergency Stop button (in the ☰ menu), a local activity log
+(SQLite, on your PC only), a secret-file blocklist (`.env`, keystores
+and credentials are never searched or opened), PIN rate-limiting for
+phone mode, and no admin rights needed. The AI brain, when enabled,
+only *answers* — it can never execute PC actions.
 
-পুরো বিস্তারিত: [SECURITY.md](SECURITY.md)।
+Full details: [SECURITY.md](SECURITY.md).
 
-## ঐচ্ছিক AI brain (সাধারণ প্রশ্ন)
+## Optional AI brain (general questions)
 
-NAssistant-এর command-এর জন্য AI লাগে না। ছোট local model থেকে
-সাধারণ প্রশ্নের (`react ki`, `আজকে কী রান্না করা যায়`) উত্তরও চাইলে:
+NAssistant's commands don't need AI. If you also want answers to general
+questions (`react ki`, `আজকে কী রান্না করা যায়`) from a small local model:
 
 ```bat
 winget install Ollama.Ollama
 ollama pull qwen2.5:3b
 ```
 
-তারপর `config.json`-এ `"ai": {"enabled": true}` বসাও, NAssistant
-restart করো, আর `brain test` লেখো। সৎ কথা: এটা ~2 GB download,
-~2 GB RAM নেয়, CPU-তে উত্তর আসতে কয়েক সেকেন্ড লাগতে পারে, আর 3B
-model-এর বাংলা নিখুঁত না। Default বন্ধ থাকে; `ai bondho` / `ai chalu`
-দিয়ে যেকোনো সময় বদলানো যায়। চেনা command কখনো brain-এর কাছে
-যায় না — সরাসরি চলে।
+Then set `"ai": {"enabled": true}` in `config.json`, restart NAssistant,
+and type `brain test`. Honest note: it's a ~2 GB download, uses ~2 GB
+RAM, answers on CPU can take seconds, and a 3B model's Bangla is
+imperfect. It is off by default; `ai bondho` / `ai chalu` toggles it
+anytime. Known commands never go to the brain — they run directly.
 
-## বাইরে থেকে access (ঐচ্ছিক, advanced)
+## Remote access from outside (optional, advanced)
 
-PC বাসায় চালু রেখে গেলে যেকোনো জায়গা থেকে NAssistant-এ ঢুকতে পারো:
-PC + phone দুটোতেই [Tailscale](https://tailscale.com) install করো
-(একই account বা auth key), mkcert certificate আবার বানাও Tailscale
-`100.x` address সহ, আর PIN দিয়ে `https://<tailscale-ip>:8765`
-খোলো। পুরো desktop-এর জন্য একই Tailscale tunnel-এর উপর RustDesk
-direct-IP যোগ করো। Router port forwarding কখনোই না।
-পুরো বাংলা guide [NOTE.txt](NOTE.txt)-তে আছে।
+With your PC left on at home you can reach NAssistant from anywhere:
+install [Tailscale](https://tailscale.com) on PC + phone (same account
+or an auth key), re-issue the mkcert certificate including your
+Tailscale `100.x` address, and open `https://<tailscale-ip>:8765` with
+your PIN. For the full desktop, add RustDesk with direct-IP access
+over the same Tailscale tunnel. No router port forwarding, ever.
+Full Bangla guide in [NOTE.txt](NOTE.txt).
 
-## যা যা লাগবে
+## Requirements
 
 - Windows 10/11
-- Python 3.10+ (python.org, "Add to PATH" tick সহ)
-- Voice model-এর জন্য ~500 MB ফাঁকা জায়গা (একবার download হয়,
-  প্রথম voice ব্যবহারে)
-- Voice mode-এর জন্য একই WiFi-তে একটা phone (ঐচ্ছিক)
-- GPU লাগবে না; সাধারণ CPU-ই যথেষ্ট
+- Python 3.10+ (python.org, "Add to PATH" ticked)
+- ~500 MB free for the voice model (downloads once, first voice use)
+- A phone on the same WiFi for voice mode (optional)
+- No GPU needed; a modest CPU is fine
 
-## সমস্যা হলে
+## Troubleshooting
 
-- **`python` / `pip` not recognized** — "Add python.exe to PATH" সহ
-  Python আবার install করো, অথবা `py` ব্যবহার করো:
-  `py -m pip install -r requirements.txt`, `py jarvis.py`।
-- **Windows Firewall popup** — **Private networks only** allow করো
-  (Public-এর tick তুলে দাও)। শুধু phone mode-এর জন্য লাগে।
-- **Phone page-এ "connection is not private" / mic বন্ধ** — mkcert
-  CA এখনো phone-এ trusted না; wizard-এর phone ধাপগুলো আবার করো
-  (Settings → search `credentials` → Encryption & credentials →
-  Install from storage → **CA certificate**)। শুধু Wi-Fi-র জন্য
-  install করলে হবে না।
-- **Voice command-এ `metadata_errors`** — PyAV version-এর গণ্ডগোল;
-  `py -m pip install "av<19"` (ইতিমধ্যে `requirements.txt`-এ pinned)।
-- **Port 8765 ব্যস্ত** — NAssistant সম্ভবত ইতিমধ্যে চলছে;
-  <http://127.0.0.1:8765> খোলো। নাহলে `config.json`-এ `port` বদলাও।
-- **Project folder পাওয়া যাচ্ছে না** — ওই project-এর `path`
-  `config.json`-এ তোমার আসল folder করে দাও, NAssistant restart করো।
-- **Update-এর পর পুরোনো UI/logo দেখাচ্ছে** — NAssistant restart করে
-  browser-এ **Ctrl+F5** দিয়ে hard-refresh করো।
+- **`python` / `pip` not recognized** — reinstall Python with
+  "Add python.exe to PATH", or use `py` instead:
+  `py -m pip install -r requirements.txt`, `py jarvis.py`.
+- **Windows Firewall popup** — allow **Private networks only**
+  (uncheck Public). Needed only for phone mode.
+- **Phone page says "connection is not private" / mic blocked** — the
+  mkcert CA isn't trusted on the phone yet; redo the wizard's phone
+  steps (Settings → search `credentials` → Encryption & credentials →
+  Install from storage → **CA certificate**). Installing it for Wi-Fi
+  only is not enough.
+- **Voice command fails with `metadata_errors`** — PyAV version clash;
+  `py -m pip install "av<19"` (already pinned in `requirements.txt`).
+- **Port 8765 busy** — NAssistant is probably already running; open
+  <http://127.0.0.1:8765>. Otherwise change `port` in `config.json`.
+- **Project folder not found** — edit that project's `path` in
+  `config.json` to your real folder, restart NAssistant.
+- **Old UI/logo still showing after an update** — restart NAssistant and
+  hard-refresh the browser with **Ctrl+F5**.
 
 ## Privacy
 
-সবকিছু তোমার PC/phone-এই চলে: command, কথা বোঝা, voice উত্তর,
-note, reminder, log। কোনো account নেই, cloud নেই, telemetry নেই,
-API key নেই। তোমার PIN, note আর certificate gitignored local
-file-এ থাকে (`config.json`, `data/`, `certs/`)।
+Everything runs on your PC/phone: commands, speech recognition, voice
+replies, notes, reminders, logs. No accounts, no cloud, no telemetry,
+no API keys. Your PIN, notes and certificates stay in gitignored local
+files (`config.json`, `data/`, `certs/`).
 
 ## Development
 
@@ -244,15 +238,15 @@ file-এ থাকে (`config.json`, `data/`, `certs/`)।
 py -m unittest discover -s tests
 ```
 
-শুধু dry-run/mocked test — আসলে কিছু খোলে না, বলে না, বন্ধও হয় না।
+Dry-run/mocked tests only — nothing real opens, speaks or shuts down.
 
 ## License
 
-[MIT](LICENSE) © MD Naimur Rahman. ব্যবহার, বদল আর share — সব free।
+[MIT](LICENSE) © MD Naimur Rahman. Free to use, modify and share.
 
 ---
 
 <p align="center">
   <img src="logo.png" alt="NAssistant logo" width="72"><br>
-  <sub>বানিয়েছেন <a href="https://github.com/Naimur131251">MD Naimur Rahman</a> · আগে নাম ছিল Jarvis — একই assistant, নতুন নাম।</sub>
+  <sub>Made by <a href="https://github.com/Naimur131251">MD Naimur Rahman</a> · Formerly Jarvis — same assistant, new name.</sub>
 </p>
