@@ -29,9 +29,6 @@ optional AI brain is a small local model through Ollama. The only internet
 touches are one-time downloads during setup and websites *you* command
 NAssistant to open.
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="NAssistant clean chatbot interface" width="760">
-</p>
 
 ## Is it safe?
 
