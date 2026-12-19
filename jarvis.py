@@ -209,15 +209,13 @@ AUDIO_SUFFIXES = {
 def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
     config = config or core.config
     limiter = pin_limiter or PinLimiter()
-    ui_html = (BASE_DIR / "ui.html").read_bytes()
-    # Coder's exact N logo, served as-is (header + favicon in ui.html).
-    logo_files = {}
-    for _name, _ctype in (("logo.png", "image/png"),
-                          ("logo.svg", "image/svg+xml"),
-                          ("logo-animated.svg", "image/svg+xml")):
-        _path = BASE_DIR / _name
-        if _path.exists():
-            logo_files["/" + _name] = (_path.read_bytes(), _ctype)
+    # UI + logo are read fresh on every request and sent no-cache:
+    # replacing ui.html/logo files must show immediately, never a
+    # browser-cached old version (that once kept a black-bg logo
+    # on screen for a day via a long max-age).
+    logo_types = {"/logo.png": "image/png",
+                  "/logo.svg": "image/svg+xml",
+                  "/logo-animated.svg": "image/svg+xml"}
     max_audio = int(config.get("voice", {}).get("max_audio_mb", 10)) * 1024 * 1024
 
     class Handler(BaseHTTPRequestHandler):
@@ -278,17 +276,24 @@ def make_handler(core, config=None, pin_limiter=None, test_client_ip=None):
         def do_GET(self):
             parsed = urlparse(self.path)
             if parsed.path == "/":
+                body = (BASE_DIR / "ui.html").read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(ui_html)))
-                self.end_headers()
-                self.wfile.write(ui_html)
-            elif parsed.path in logo_files:
-                body, ctype = logo_files[parsed.path]
-                self.send_response(200)
-                self.send_header("Content-Type", ctype)
                 self.send_header("Content-Length", str(len(body)))
-                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                self.end_headers()
+                self.wfile.write(body)
+            elif parsed.path in logo_types:
+                _path = BASE_DIR / parsed.path.lstrip("/")
+                if not _path.exists():
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                body = _path.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", logo_types[parsed.path])
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
                 self.end_headers()
                 self.wfile.write(body)
             elif parsed.path.startswith("/api/"):

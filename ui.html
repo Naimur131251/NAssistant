@@ -4,385 +4,260 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAssistant — তোমার নিজের assistant</title>
-<link rel="icon" type="image/png" href="/logo.png">
+<link rel="icon" type="image/png" href="/logo.png?v=3">
 <style>
   :root{
     color-scheme:dark;
-    --bg:#060a16; --bg2:#0a1226; --text:#e9f4ff; --card:rgba(16,28,48,.72);
-    --border:rgba(110,180,230,.18); --accent:#38e1ff; --accent2:#8b7cff; --accent3:#ff7ad9;
-    --accent-soft:#b8f3ff; --muted:#9fc2dc; --input-bg:rgba(6,14,28,.85);
-    --input-border:rgba(56,225,255,.28); --input-text:#f2fbff;
-    --btn-bg:rgba(28,58,88,.75); --btn-text:#dff8ff; --btn-hover:rgba(38,92,128,.9);
-    --me:#ffd98a; --me-bg:rgba(255,190,80,.10); --me-border:rgba(255,190,80,.22);
-    --reply:#c9f2ff; --reply-bg:rgba(56,180,255,.09); --reply-border:rgba(56,225,255,.16);
-    --log:#a9c8dc; --small:#8faec4;
-    --danger:#ff5f7a; --danger-bg:rgba(110,20,40,.5); --danger-text:#ffdce2;
-    --warn:#ffd166; --ok:#5fe8ae; --overlay:rgba(2,6,16,.78);
-    --glow:rgba(56,225,255,.35); --glow2:rgba(139,124,255,.35);
-    --shadow:0 18px 50px rgba(0,0,0,.35);
+    --bg:#0a101d; --text:#e9f2fa; --muted:#93a9bd; --card:rgba(255,255,255,.035);
+    --border:rgba(148,190,225,.14); --accent:#43d7f5; --accent2:#8b7cff;
+    --input:rgba(255,255,255,.05); --btn:rgba(255,255,255,.06); --btn-hover:rgba(255,255,255,.11);
+    --me:#ffd98a; --me-bg:rgba(255,200,100,.08); --reply:#cfeeff; --reply-bg:rgba(80,190,255,.07);
+    --danger:#ff6b84; --danger-bg:rgba(255,90,120,.10); --warn:#ffd166; --ok:#5fe8ae;
+    --overlay:rgba(3,7,14,.72); --log:#9db8ca;
   }
   body.light{
     color-scheme:light;
-    --bg:#eaf4fc; --bg2:#d9ecfa; --text:#0e2c42; --card:rgba(255,255,255,.78);
-    --border:rgba(40,110,155,.16); --accent:#0693c9; --accent2:#6d5ce0; --accent3:#d94fa8;
-    --accent-soft:#075e86; --muted:#4d7b96; --input-bg:rgba(255,255,255,.94);
-    --input-border:#a9d4ea; --input-text:#0e2c42;
-    --btn-bg:#e3f2fa; --btn-text:#075477; --btn-hover:#cdeaf8;
-    --me:#8f5d08; --me-bg:#fff6e0; --me-border:#f0d9a0;
-    --reply:#075477; --reply-bg:#eaf6fd; --reply-border:#bfe3f5;
-    --log:#416b84; --small:#5f859c;
-    --danger:#d93655; --danger-bg:#fff0f2; --danger-text:#9d1830;
-    --warn:#a87500; --ok:#128a4e; --overlay:rgba(14,40,60,.48);
-    --glow:rgba(6,147,201,.30); --glow2:rgba(109,92,224,.28);
-    --shadow:0 18px 45px rgba(30,90,130,.16);
+    --bg:#f2f7fb; --text:#143044; --muted:#5f7d92; --card:rgba(255,255,255,.72);
+    --border:rgba(50,110,150,.14); --accent:#0798c7; --accent2:#6d5ce0;
+    --input:#fff; --btn:rgba(20,90,130,.06); --btn-hover:rgba(20,90,130,.12);
+    --me:#8a5a08; --me-bg:#fff4dc; --reply:#145a7d; --reply-bg:#e9f5fc;
+    --danger:#d93655; --danger-bg:#fff0f2; --warn:#a87500; --ok:#128a4e;
+    --overlay:rgba(20,45,65,.45); --log:#4b6d82;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html,body{height:100%}
   body{
-    margin:0;min-height:100vh;overflow-x:hidden;position:relative;color:var(--text);
+    margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;color:var(--text);
     font-family:Inter,"Segoe UI","Noto Sans Bengali",system-ui,sans-serif;
-    background:
-      radial-gradient(900px 500px at 12% -5%,rgba(56,225,255,.16),transparent 60%),
-      radial-gradient(800px 500px at 95% 10%,rgba(139,124,255,.16),transparent 60%),
-      radial-gradient(700px 600px at 50% 115%,rgba(255,122,217,.10),transparent 60%),
-      linear-gradient(150deg,var(--bg),var(--bg2));
-    background-attachment:fixed;transition:background .4s,color .3s;
+    background:radial-gradient(720px 420px at 50% -8%,rgba(67,215,245,.10),transparent 65%),var(--bg);
+    transition:background .3s,color .3s;
   }
-  /* slowly drifting aurora blobs */
-  body::before,body::after{
-    content:"";position:fixed;z-index:-1;width:420px;height:420px;border-radius:50%;
-    filter:blur(90px);opacity:.22;pointer-events:none;
-    animation:aurora 16s ease-in-out infinite alternate;
-  }
-  body::before{background:#14c8ff;top:18%;left:-220px}
-  body::after{background:#7a5cff;right:-220px;bottom:2%;animation-delay:-7s}
-  @keyframes aurora{to{transform:translate3d(70px,-45px,0) scale(1.18)}}
-
-  header{text-align:center;padding:36px 16px 10px;animation:rise .6s cubic-bezier(.2,.8,.25,1) both}
-  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-
-  /* Coder's animated N logo (logo-animated.svg, served as-is: his exact
-     artwork with built-in float, circuit data-flow, node blink and shine
-     sweep) — page CSS adds float, breathing cyan glow, orbiting nodes. */
-  .orb{
-    position:relative;width:126px;height:126px;margin:8px auto 18px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;cursor:default;
-    /* soft dark disc so the pale cyan wings stay visible in light theme too */
-    background:radial-gradient(circle,rgba(8,24,50,.62) 0%,rgba(8,24,50,.30) 55%,transparent 72%);
-    box-shadow:0 0 0 6px rgba(56,225,255,.08),0 0 45px var(--glow);
-    animation:orbFloat 4.2s ease-in-out infinite;
-    transition:box-shadow .35s ease;
-  }
-  body.light .orb{
-    background:radial-gradient(circle,rgba(8,30,58,.78) 0%,rgba(8,30,58,.42) 58%,transparent 74%);
-  }
-  .orb:hover{box-shadow:0 0 0 8px rgba(56,225,255,.13),0 0 70px var(--glow),0 0 34px var(--glow2)}
-  /* breathing halo behind the logo */
-  .orb .logoPulse{
-    position:absolute;inset:6%;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,rgba(56,225,255,.34) 0%,rgba(139,124,255,.18) 48%,transparent 70%);
-    filter:blur(10px);animation:haloBreath 3.6s ease-in-out infinite;
-  }
-  .orb .logoImg{
-    position:relative;z-index:2;width:118%;height:118%;flex:none;pointer-events:none;
-    /* animated SVG carries the logo on black; screen blend drops the
-       black so only the glowing N shows over the disc, both themes */
-    mix-blend-mode:screen;
-    animation:logoIn .85s cubic-bezier(.2,.9,.3,1.25) both,
-              logoBreath 3.6s ease-in-out .85s infinite;
-    will-change:transform,filter;
-  }
-  .orb:hover .logoImg{animation-duration:.85s,1.9s}
-  /* periodic shine sweep, masked by logo.png alpha so light travels
-     only across the N itself, never over the background */
-  .orb .logoShine{
-    position:absolute;z-index:3;left:-9%;top:-9%;width:118%;height:118%;pointer-events:none;
-    background:linear-gradient(115deg,transparent 32%,rgba(190,245,255,.06) 42%,
-               rgba(255,255,255,.62) 50%,rgba(56,225,255,.28) 58%,transparent 68%);
-    background-size:260% 100%;background-position:190% 0;
-    -webkit-mask-image:url(/logo.png);mask-image:url(/logo.png);
-    -webkit-mask-size:contain;mask-size:contain;
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    -webkit-mask-position:center;mask-position:center;
-    mix-blend-mode:screen;opacity:.9;
-    animation:logoShine 4.8s ease-in-out 1.2s infinite;
-  }
-  .orb:hover .logoShine{animation-duration:1.9s}
-  /* orbiting circuit nodes, echoing the traces in the logo */
-  .orb .orbit{position:absolute;border-radius:50%;pointer-events:none;z-index:1}
-  .orb .orbit i{
-    position:absolute;left:50%;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
-    border-radius:50%;background:#b8f3ff;
-    box-shadow:0 0 10px var(--accent),0 0 20px var(--accent);
-  }
-  .orb .o1{inset:-15px;animation:spin 7s linear infinite}
-  .orb .o2{inset:-27px;animation:spinRev 12s linear infinite}
-  .orb .o2 i{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#ddd2ff;
-    box-shadow:0 0 10px var(--accent2),0 0 18px var(--accent2)}
-  .orb .o3{inset:-38px;animation:spin 19s linear infinite}
-  .orb .o3 i{width:4px;height:4px;margin:-2px 0 0 -2px;background:#ffd7f2;
-    box-shadow:0 0 9px var(--accent3),0 0 16px var(--accent3)}
-  .orb::before{
-    content:"";position:absolute;inset:-11px;border-radius:50%;z-index:1;
-    background:conic-gradient(from 0deg,transparent 0 18%,var(--accent) 32%,transparent 48%,var(--accent3) 68%,transparent 84%);
-    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-            mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
-    animation:spin 5s linear infinite;opacity:.9;
-  }
-  .orb::after{
-    content:"";position:absolute;inset:-22px;border-radius:50%;
-    border:1px dashed var(--border);animation:spinRev 22s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes spinRev{to{transform:rotate(-360deg)}}
-  @keyframes orbFloat{50%{transform:translateY(-7px)}}
-  @keyframes logoIn{
-    from{opacity:0;transform:scale(.68) rotate(-5deg);
-      filter:drop-shadow(0 0 0 transparent) brightness(1.5)}
-    to{opacity:1;transform:scale(1) rotate(0);
-      filter:drop-shadow(0 0 14px var(--glow)) brightness(1)}
-  }
+  /* ---------- header ---------- */
+  header{position:relative;text-align:center;padding:13vh 16px 2px;flex:none;animation:fade .5s ease both;transition:padding .45s ease}
+  body.has-messages header{padding-top:14px}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #uiControls{position:absolute;top:16px;right:16px;display:flex;gap:7px}
+  #menuBtn{position:absolute;top:16px;left:16px}
+  .iconBtn{width:38px;height:38px;padding:0;border-radius:50%;font-size:16px;background:transparent;color:var(--muted)}
+  .iconBtn:hover{color:var(--text)}
+  #langBtn,#themeBtn{padding:9px 16px;font-size:13.5px;border-radius:99px}
+  /* animated N logo, transparent — no disc, no rings, just float + glow */
+  .orb{width:104px;height:104px;margin:0 auto 12px;transition:width .45s ease,height .45s ease}
+  body.has-messages .orb{width:46px;height:46px;margin-bottom:4px}
+  .orb{display:flex;align-items:center;justify-content:center;background:transparent}
+  .orb .logoImg{width:100%;height:100%;pointer-events:none;
+    animation:logoBreath 4s ease-in-out infinite;will-change:transform,filter}
   @keyframes logoBreath{
-    0%,100%{transform:scale(1) rotate(0);filter:brightness(1)
-      drop-shadow(0 0 12px rgba(56,225,255,.45)) drop-shadow(0 10px 22px rgba(0,0,0,.35))}
-    50%{transform:scale(1.045) rotate(.6deg);filter:brightness(1.13)
-      drop-shadow(0 0 26px rgba(56,225,255,.85)) drop-shadow(0 0 12px rgba(139,124,255,.55))
-      drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+    0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 10px rgba(67,215,245,.35))}
+    50%{transform:translateY(-5px) scale(1.03);filter:drop-shadow(0 0 20px rgba(67,215,245,.6))}
   }
-  @keyframes haloBreath{
-    0%,100%{transform:scale(.92);opacity:.55}
-    50%{transform:scale(1.14);opacity:1}
-  }
-  @keyframes logoShine{
-    0%,52%{background-position:190% 0}
-    78%,100%{background-position:-90% 0}
-  }
-  /* recording: faster, stronger, red energy */
-  body.recording .orb{animation:orbRec .8s ease-in-out infinite;
-    box-shadow:0 0 0 9px rgba(255,95,122,.15),0 0 68px rgba(255,95,122,.6)}
   body.recording .orb .logoImg{animation:logoRec .8s ease-in-out infinite}
-  body.recording .orb .logoShine{animation-duration:1.5s}
-  body.recording .orb .logoPulse{animation-duration:.8s;
-    background:radial-gradient(circle,rgba(255,95,122,.42) 0%,rgba(255,95,122,.16) 50%,transparent 70%)}
-  body.recording .orb .o1{animation-duration:2.2s}
-  body.recording .orb .o2{animation-duration:3.6s}
-  body.recording .orb .o3{animation-duration:5.5s}
-  body.recording .orb::before{animation-duration:1.6s}
-  @keyframes orbRec{50%{transform:translateY(-3px) scale(1.05)}}
-  @keyframes logoRec{
-    0%,100%{transform:scale(1.02);filter:brightness(1.08)
-      drop-shadow(0 0 16px rgba(255,95,122,.65))}
-    50%{transform:scale(1.1);filter:brightness(1.22)
-      drop-shadow(0 0 32px rgba(255,95,122,.95)) drop-shadow(0 0 14px rgba(56,225,255,.5))}
-  }
-  /* paused: dim, grey, almost still */
-  body.paused .orb{animation:none;
-    box-shadow:0 0 0 6px rgba(255,95,122,.10),0 0 28px rgba(255,95,122,.32)}
-  body.paused .orb .logoImg{animation:none;opacity:.72;
-    filter:grayscale(.85) brightness(.78) drop-shadow(0 0 8px rgba(255,95,122,.35))}
-  body.paused .orb .logoShine{animation:none;opacity:0}
-  body.paused .orb .logoPulse{animation:haloBreath 7s ease-in-out infinite;opacity:.35;
-    background:radial-gradient(circle,rgba(255,95,122,.22) 0%,transparent 68%)}
-  body.paused .orb .orbit{opacity:.3}
-  body.paused .orb .o1{animation-duration:30s}
-  body.paused .orb .o2{animation-duration:45s}
-  body.paused .orb .o3{animation-duration:60s}
-  body.paused .orb::before{animation-duration:24s;opacity:.4}
-
-  h1{
-    margin:6px 0 10px;font-size:clamp(28px,5.5vw,40px);font-weight:850;letter-spacing:clamp(4px,1.2vw,9px);
-    background:linear-gradient(100deg,var(--accent-soft) 5%,#fff 32%,var(--accent) 50%,var(--accent2) 68%,var(--accent3) 88%,var(--accent-soft));
-    background-size:230% auto;-webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:transparent;
-    animation:shine 4.5s linear infinite;filter:drop-shadow(0 0 14px var(--glow));
-  }
-  body.light h1{background-image:linear-gradient(100deg,#075e86,#0693c9 35%,#6d5ce0 65%,#d94fa8)}
-  @keyframes shine{to{background-position:230% center}}
-  #status{
-    display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;
-    padding:7px 14px;border:1px solid var(--border);border-radius:99px;
-    background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  }
-  #status:not(:empty)::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:blink 2s ease-in-out infinite}
-  body.paused #status::before{background:var(--danger);box-shadow:0 0 12px var(--danger)}
-  @keyframes blink{50%{opacity:.45}}
-  #uiControls{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
-
-  main{width:min(900px,100%);margin:0 auto;padding:16px 18px 52px}
-  .card{
-    position:relative;background:var(--card);border:1px solid var(--border);border-radius:22px;
-    padding:20px;margin-bottom:16px;box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.05);
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    animation:rise .55s cubic-bezier(.2,.8,.25,1) both;
-    transition:border-color .25s,box-shadow .25s,transform .25s;
-  }
-  main .card:nth-child(2){animation-delay:.05s} main .card:nth-child(3){animation-delay:.11s}
-  main .card:nth-child(4){animation-delay:.17s} main .card:nth-child(5){animation-delay:.23s}
-  .card:hover{border-color:rgba(56,225,255,.38);box-shadow:var(--shadow),0 0 26px var(--glow)}
-  #safetyCard{display:none;border-color:rgba(95,232,174,.55);line-height:1.75}
-  #safetyCard ul{margin:10px 0;padding-left:22px} #safetyCard li{padding:3px 0}
-  #pinCard{display:none;border-color:var(--warn)}
-
-  /* chat bubbles */
-  #chat{min-height:190px;max-height:44vh;overflow-y:auto;white-space:pre-wrap;line-height:1.7;padding:4px 4px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
-  #chat::-webkit-scrollbar{width:6px} #chat::-webkit-scrollbar-thumb{background:var(--accent);border-radius:99px}
-  #chat span{display:block;max-width:92%;padding:11px 15px;margin:8px 0;border-radius:16px;animation:msgIn .3s cubic-bezier(.2,.8,.3,1.2) both;word-wrap:break-word}
-  #chat .me{margin-left:auto;color:var(--me);background:var(--me-bg);border:1px solid var(--me-border);border-bottom-right-radius:5px}
-  #chat .jarvis{margin-right:auto;color:var(--reply);background:var(--reply-bg);border:1px solid var(--reply-border);border-bottom-left-radius:5px}
-  @keyframes msgIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes logoRec{50%{transform:scale(1.09);filter:drop-shadow(0 0 26px rgba(255,107,132,.85))}}
+  body.paused .orb .logoImg{animation:none;opacity:.65;filter:grayscale(.85) brightness(.8)}
+  h1{margin:0;font-size:26px;font-weight:800;letter-spacing:8px;transition:font-size .45s ease}
+  body.has-messages h1{font-size:16px;letter-spacing:5px}
+  h1 span{color:var(--accent)}
+  /* status logic stays (PIN popup, paused state) but nothing is shown */
+  #status{display:none}
+  /* ---------- layout ---------- */
+  main{width:min(720px,100%);margin:0 auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;animation:fade .5s ease both}
+  /* ---------- chat: no card box, messages float on the page ---------- */
+  main .chatCard{flex:1;min-height:0;display:flex;background:transparent;border:none;
+    border-radius:0;padding:4px 2px;box-shadow:none;animation:none}
+  .composerCard{flex:none;background:transparent;border:none;padding:6px 2px 2px;box-shadow:none;animation:none}
+  #chat{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;line-height:1.7;
+    scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+  #chat span{display:block;max-width:88%;padding:10px 15px;margin:10px 0;border-radius:18px;animation:fade .25s ease both;word-wrap:break-word}
+  #chat .jarvis{position:relative;margin-right:auto;color:var(--text);background:transparent;padding:4px 8px 4px 46px;max-width:100%}
+  #chat .jarvis::before{content:"";position:absolute;left:0;top:2px;width:34px;height:34px;border-radius:50%;
+    background:url(/logo.png?v=3) center/contain no-repeat}
+  #chat .me{margin-left:auto;color:var(--text);background:var(--btn-hover);border-bottom-right-radius:6px;width:fit-content}
   .lvl-yellow{color:var(--warn)!important}.lvl-red{color:var(--danger)!important}
-
-  form{display:flex;gap:9px}
-  input[type=text],input[type=password]{
-    flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--input-border);
-    background:var(--input-bg);color:var(--input-text);font-size:15px;outline:none;
-    transition:border-color .2s,box-shadow .2s,transform .2s;
-  }
-  input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(56,225,255,.16);transform:translateY(-1px)}
-  input::placeholder{color:var(--muted);opacity:.75}
-
-  button{
-    position:relative;overflow:hidden;padding:12px 17px;border-radius:13px;cursor:pointer;
-    border:1px solid rgba(56,225,255,.32);background:var(--btn-bg);color:var(--btn-text);
-    font-size:14px;font-weight:650;font-family:inherit;
-    transition:transform .18s,background .2s,border-color .2s,box-shadow .2s;
-  }
-  button::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;transform:skewX(-22deg);
-    background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transition:left .5s ease}
-  button:hover{background:var(--btn-hover);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 24px var(--glow)}
-  button:hover::after{left:130%}
-  button:active{transform:translateY(0) scale(.96)}
-  button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-  button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
-  #themeBtn,#langBtn{padding:9px 15px;font-size:13px;border-radius:99px}
-
-  .quick{display:flex;flex-wrap:wrap;gap:8px}
-  .quick button{padding:8px 13px;font-size:12px;border-radius:99px;border-color:var(--border);background:rgba(56,225,255,.06)}
-  .quick button:hover{background:rgba(56,225,255,.16);transform:translateY(-2px) scale(1.04)}
-
-  /* mic with breathing glow + recording ripples */
-  #micWrap{text-align:center;padding:8px 0 12px}
-  #micBtn{
-    position:relative;isolation:isolate;width:92px;height:92px;border-radius:50%;font-size:36px;padding:0;
-    border:2px solid var(--accent);color:var(--btn-text);
-    background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.35),transparent 45%),
-               linear-gradient(140deg,var(--accent),var(--accent2));
-    box-shadow:0 0 0 8px rgba(56,225,255,.09),0 0 36px var(--glow),0 16px 34px rgba(0,0,0,.28);
-    touch-action:none;user-select:none;-webkit-user-select:none;
-    animation:micBreath 2.8s ease-in-out infinite;
-  }
-  #micBtn::before,#micBtn::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;opacity:0}
-  #micBtn.recording{
-    border-color:var(--danger);
-    background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.35),transparent 45%),
-               linear-gradient(140deg,#ff5f7a,#c2183f);
-    box-shadow:0 0 0 8px rgba(255,95,122,.12),0 0 44px rgba(255,95,122,.6);
-    animation:micRec .8s ease-in-out infinite;
-  }
-  #micBtn.recording::before{border:2px solid rgba(255,95,122,.65);animation:ripple 1.5s ease-out infinite}
-  #micBtn.recording::after{border:2px solid rgba(255,95,122,.45);animation:ripple 1.5s ease-out .55s infinite}
-  @keyframes micBreath{50%{box-shadow:0 0 0 14px rgba(56,225,255,.07),0 0 48px var(--glow),0 16px 34px rgba(0,0,0,.28)}}
-  @keyframes micRec{50%{transform:scale(1.06)}}
-  @keyframes ripple{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.85);opacity:0}}
-  #micLabel{color:var(--muted);font-size:13px;margin-top:14px;min-height:20px}
-
-  #logs{font-size:12px;max-height:210px;overflow-y:auto;white-space:pre-wrap;color:var(--log);line-height:1.7;
-    padding:12px 14px;border-radius:13px;background:rgba(0,0,0,.14);border:1px solid var(--border);margin-top:12px}
-  body.light #logs{background:rgba(255,255,255,.55)}
-  #logTitle{font-size:15px}
-  #stopBtn{border-color:rgba(255,95,122,.55);background:var(--danger-bg);color:var(--danger-text)}
-  #resumeBtn{border-color:rgba(95,232,174,.4)}
-  #stopBtn,#resumeBtn,#voiceTestBtn,#safetyBtn{margin:3px 2px 0 0}
-
-  #confirmBox{display:none;position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;z-index:10;animation:fade .2s ease}
-  @keyframes fade{from{opacity:0}}
-  #confirmCard{background:var(--card);border:1px solid var(--warn);border-radius:24px;padding:28px;
-    max-width:440px;width:100%;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.4);
-    animation:pop .3s cubic-bezier(.2,.9,.3,1.25) both}
-  @keyframes pop{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:none}}
-  #confirmCard .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-  #yesBtn{border-color:var(--ok)} #noBtn{border-color:var(--danger)}
-  small{color:var(--small)}
-  ::selection{background:rgba(56,225,255,.3)}
-
+  /* ---------- composer ---------- */
+  #micWrap{text-align:center;padding:0}
+  #cmdForm{display:flex;align-items:center;gap:6px;background:var(--input);border:1px solid var(--border);
+    border-radius:99px;padding:6px 6px 6px 8px;transition:border-color .2s}
+  #cmdForm:focus-within{border-color:var(--accent)}
+  #cmdForm input{border:none;background:transparent;padding:10px 6px}
+  #cmdForm input:focus{border:none;outline:none}
+  #micBtn{width:42px;height:42px;flex:none;border-radius:50%;font-size:19px;padding:0;color:#fff;border:none;cursor:pointer;
+    background:linear-gradient(140deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 30px rgba(67,215,245,.30);transition:transform .15s,box-shadow .2s;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #micBtn:hover{transform:scale(1.05)}
+  #micBtn:active{transform:scale(.96)}
+  #micBtn{position:relative;--level:0}
+  #micBtn .eq{display:none;align-items:center;justify-content:center;gap:2.5px;height:22px;pointer-events:none}
+  #micBtn .eq i{width:3px;height:6px;border-radius:99px;background:#fff;transition:height .07s ease}
+  #micBtn.recording{background:linear-gradient(140deg,#ff6b84,#c2183f);
+    transform:scale(calc(1 + var(--level)*.20));
+    box-shadow:0 0 0 calc(4px + var(--level)*14px) rgba(255,107,132,.22),0 0 calc(14px + var(--level)*30px) rgba(255,95,122,.65)}
+  #micBtn.recording .micIcon{display:none}
+  #micBtn.recording .eq{display:flex}
+  #micBtn.recording::before,#micBtn.recording::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:2px solid rgba(255,107,132,.55);pointer-events:none;animation:micRing 1.6s ease-out infinite}
+  #micBtn.recording::after{animation-delay:.8s}
+  @keyframes micRing{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+  /* fallback equalizer when Web Audio analyser is unavailable */
+  #micBtn.eq-fallback .eq i{animation:eqBounce .7s ease-in-out infinite alternate}
+  #micBtn.eq-fallback .eq i:nth-child(2){animation-delay:.12s}
+  #micBtn.eq-fallback .eq i:nth-child(3){animation-delay:.24s}
+  #micBtn.eq-fallback .eq i:nth-child(4){animation-delay:.36s}
+  #micBtn.eq-fallback .eq i:nth-child(5){animation-delay:.48s}
+  @keyframes eqBounce{from{height:5px}to{height:20px}}
+  #micLabel{color:var(--muted);font-size:12px;margin:0 0 7px;min-height:16px;text-align:center}
+  #sendBtn{flex:none;border-radius:99px;padding:11px 18px}
+  form{display:flex;gap:8px}
+  input[type=text],input[type=password]{flex:1;min-width:0;padding:13px 15px;border-radius:13px;
+    border:1px solid var(--border);background:var(--input);color:var(--text);font-size:15px;outline:none;font-family:inherit}
+  input:focus{border-color:var(--accent)}
+  input::placeholder{color:var(--muted)}
+  button{padding:11px 16px;border-radius:12px;border:1px solid var(--border);background:var(--btn);
+    color:var(--text);cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;transition:background .15s,transform .15s}
+  button:hover{background:var(--btn-hover)}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #sendBtn{background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;border:none}
+  /* quick chips live inside the menu popup */
+  .quick{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 16px}
+  .quick button{padding:8px 14px;font-size:13px;border-radius:99px;font-weight:500;color:var(--muted)}
+  .quick button:hover{color:var(--text)}
+  .utils{display:flex;flex-direction:column;gap:7px}
+  .utils button{padding:11px 14px;font-size:13.5px;border-radius:12px;background:transparent;color:var(--text);font-weight:500;text-align:left}
+  #stopBtn{color:var(--danger);border-color:rgba(255,107,132,.35)}
+  /* ---------- popups / modals ---------- */
+  .modal{display:none;position:fixed;inset:0;background:var(--overlay);z-index:20;
+    align-items:flex-end;justify-content:center;padding:14px}
+  .modal.open{display:flex}
+  .modalCard{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:20px;
+    padding:22px;width:min(440px,100%);max-height:86vh;overflow-y:auto;animation:sheetUp .28s cubic-bezier(.2,.8,.25,1) both;
+    box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  @keyframes sheetUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  @media(min-width:601px){.modal{align-items:center}}
+  .modalCard h2{margin:0 34px 14px 0;font-size:17px}
+  .closeBtn{position:absolute;top:12px;right:12px;width:34px;height:34px;padding:0;border-radius:50%;
+    background:transparent;color:var(--muted);font-size:15px;border:none}
+  .closeBtn:hover{color:var(--text);background:var(--btn)}
+  .settingRow{display:flex;gap:9px;flex-wrap:wrap}
+  /* safety + PIN are popups too (JS toggles their display) */
+  #safetyCard,#pinCard{position:fixed;inset:0;background:var(--overlay);z-index:30;padding:14px;
+    align-items:flex-end;justify-content:center}
+  #safetyCard .modalCard,#pinCard .modalCard{margin:auto}
+  @media(min-width:601px){#safetyCard,#pinCard{align-items:center}}
+  /* ---------- safety / pin ---------- */
+  #safetyCard{display:none;line-height:1.65;font-size:14px}
+  #safetyCard .modalCard{border-color:rgba(95,232,174,.4)}
+  #safetyCard ul{margin:8px 0;padding-left:20px}
+  #safetyCard li{padding:2px 0}
+  #pinCard{display:none}
+  #pinCard .modalCard{border-color:var(--warn)}
+  small{color:var(--muted)}
+  #logs{font-size:12px;max-height:46vh;overflow-y:auto;white-space:pre-wrap;color:var(--log);line-height:1.65}
+  /* ---------- confirm ---------- */
+  #confirmBox{display:none;position:fixed;inset:0;background:var(--overlay);align-items:center;justify-content:center;padding:16px;z-index:10}
+  #confirmCard{background:var(--bg);border:1px solid var(--warn);border-radius:20px;padding:26px;max-width:420px;width:100%;text-align:center;animation:fade .2s ease}
+  #confirmCard .row{display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  #yesBtn{border-color:var(--ok)}#noBtn{border-color:var(--danger)}
+  ::selection{background:rgba(67,215,245,.3)}
   @media(max-width:600px){
-    header{padding-top:30px}.orb{width:104px;height:104px;margin-bottom:16px}
-    main{padding:10px 12px 34px}.card{padding:15px;border-radius:18px;margin-bottom:12px}
-    #chat{max-height:40vh;min-height:165px}#chat span{max-width:100%;padding:10px 12px}
-    form{gap:7px}input[type=text],input[type=password]{padding:12px;font-size:14px}
-    form button{padding:11px 13px}#micBtn{width:82px;height:82px;font-size:32px}
-    .quick{gap:7px}.quick button{font-size:11px;padding:8px 10px}
+    header{padding-top:11vh}.orb{width:88px;height:88px}body.has-messages .orb{width:42px;height:42px}h1{font-size:19px;letter-spacing:5px}
+    main{padding:10px 12px 12px;gap:10px}.card{padding:14px}
+    #chat span{max-width:100%}
+    #micBtn{width:40px;height:40px;font-size:18px}
+    #micLabel{font-size:12px;margin-top:7px}
+  }
+  @media(max-height:560px){
+    .orb{width:56px;height:56px}h1{font-size:19px}header{padding-top:6vh}
+    #micBtn{width:38px;height:38px;font-size:17px}#micLabel{display:none}
+    header{padding-top:10px}
   }
   @media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
-      scroll-behavior:auto!important;transition-duration:.01ms!important}
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="orb"><span class="logoPulse" aria-hidden="true"></span><span class="orbit o1" aria-hidden="true"><i></i></span><span class="orbit o2" aria-hidden="true"><i></i></span><span class="orbit o3" aria-hidden="true"><i></i></span><img class="logoImg" src="./logo-animated.svg" alt="NAssistant logo"><span class="logoShine" aria-hidden="true"></span></div>
-  <h1>NASSISTANT</h1>
-  <div id="status">চালু হচ্ছে…</div>
+  <button id="menuBtn" class="iconBtn" type="button" aria-label="Menu">☰</button>
   <div id="uiControls">
-    <button id="langBtn" type="button" aria-label="Language / ভাষা">🌐 English</button>
-    <button id="themeBtn" type="button">☀️ Light</button>
+    <button id="settingsBtn" class="iconBtn" type="button" aria-label="Settings">⚙️</button>
   </div>
+  <div class="orb"><img class="logoImg" src="/logo-animated.svg?v=3" alt="NAssistant logo"></div>
+  <h1>NASSISTANT</h1>
+  <div id="status" role="status" aria-label="চালু হচ্ছে…" title="চালু হচ্ছে…"></div>
 </header>
 <main>
-  <div class="card" id="safetyCard">
+  <div class="modal" id="safetyCard"><div class="modalCard">
     <strong id="safetyTitle">🛡️ প্রথমবার? ভয় নেই — NAssistant পুরোপুরি নিরাপদ</strong>
     <ul id="safetyList">
-      <li>আমি শুধু <b>তোমার PC-র ভেতরেই</b> চলি। কোনো data বাইরে যায় না,
-        কোনো account/API key লাগে না। <small>(100% local, no cloud, no telemetry.)</small></li>
+      <li>আমি শুধু <b>তোমার PC-র ভেতরেই</b> চলি। কোনো data বাইরে যায় না, কোনো account/API key লাগে না। <small>(100% local, no cloud, no telemetry.)</small></li>
       <li>🟡 Shutdown, app বন্ধ জাতীয় কাজের আগে <b>আগে তোমাকে জিজ্ঞেস করবো</b>।</li>
-      <li>🔴 File delete, format, password/OTP, payment/bank/bKash —
-        এগুলো আমি <b>কখনোই করবো না</b>, বললেও না।</li>
+      <li>🔴 File delete, format, password/OTP, payment/bank/bKash — এগুলো আমি <b>কখনোই করবো না</b>, বললেও না।</li>
       <li>⛔ যেকোনো সময় <b>Emergency Stop</b> button চাপলেই সব থেমে যাবে।</li>
     </ul>
     <small id="safetyMore">বিস্তারিত repo-র SECURITY.md file-এ আছে।</small><br><br>
     <button id="safetyOkBtn" type="button">বুঝেছি, শুরু করি ✅</button>
-  </div>
-  <div class="card" id="pinCard">
+  </div></div>
+  <div class="modal" id="pinCard"><div class="modalCard">
     <strong id="pinTitle">🔐 NAssistant-এর PIN দাও</strong>
     <p><small id="pinHint">Phone থেকে ঢুকতে PIN লাগে। একবার দিলে এই phone-এ মনে থাকবে।</small></p>
     <form id="pinForm">
       <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN" autocomplete="off">
       <button type="submit" id="pinBtn">ঢুকো</button>
     </form>
+  </div></div>
+  <div class="card chatCard">
+    <div id="chat"></div>
   </div>
-  <div class="card">
-    <div id="chat"><span class="jarvis" id="greeting">NAssistant: আসসালামু আলাইকুম। আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। 'help' লিখলে আমি কী কী পারি দেখাবো।
-</span></div>
-  </div>
-  <div class="card">
-    <div id="micWrap">
-      <button id="micBtn" type="button" aria-label="Voice command">🎙️</button>
-      <div id="micLabel">Mic চেপে কথা বলো, শেষ হলে আবার চাপো</div>
-    </div>
-    <div style="height:12px"></div>
+  <div class="card composerCard">
+    <div id="micLabel">Mic চেপে কথা বলো, শেষ হলে আবার চাপো</div>
     <form id="cmdForm">
+      <button id="micBtn" type="button" aria-label="Voice command"><span class="micIcon">🎙️</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
       <input type="text" id="cmd" placeholder="যেমন: vs code kholo / volume baraw / note rakho kalke deploy" autocomplete="off">
       <button type="submit" id="sendBtn">পাঠাও</button>
     </form>
-    <div style="height:12px"></div>
-    <div class="quick" id="quick"></div>
-    <div style="height:12px"></div>
-    <button id="stopBtn" type="button">⛔ Emergency Stop</button>
-    <button id="resumeBtn" type="button">▶ আবার চালু করো</button>
-    <button id="voiceTestBtn" type="button">🔊 Voice test</button>
-    <button id="safetyBtn" type="button">🛡️ নিরাপত্তা / Safety</button>
-  </div>
-  <div class="card">
-    <strong id="logTitle">সাম্প্রতিক log</strong> <small id="logHint">(সব log শুধু তোমার PC-তেই থাকে)</small>
-    <div id="logs"></div>
   </div>
 </main>
 
+<div class="modal" id="menuModal" role="dialog" aria-modal="true">
+  <div class="modalCard">
+    <button class="closeBtn" type="button" data-close="menuModal" aria-label="Close">✕</button>
+    <h2 id="menuTitle">মেনু</h2>
+    <div class="quick" id="quick"></div>
+    <div class="utils">
+      <button id="logsBtn" type="button">🕘 সাম্প্রতিক log</button>
+      <button id="safetyBtn" type="button">🛡️ নিরাপত্তা / Safety</button>
+      <button id="voiceTestBtn" type="button">🔊 Voice test</button>
+      <button id="resumeBtn" type="button">▶ আবার চালু করো</button>
+      <button id="stopBtn" type="button">⛔ Emergency Stop</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+  <div class="modalCard">
+    <button class="closeBtn" type="button" data-close="settingsModal" aria-label="Close">✕</button>
+    <h2 id="settingsTitle">সেটিংস</h2>
+    <div class="settingRow">
+      <button id="langBtn" type="button" aria-label="Language / ভাষা">🌐 English</button>
+      <button id="themeBtn" type="button">☀️ Light</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="logsModal" role="dialog" aria-modal="true">
+  <div class="modalCard">
+    <button class="closeBtn" type="button" data-close="logsModal" aria-label="Close">✕</button>
+    <h2><span id="logTitle">সাম্প্রতিক log</span></h2>
+    <p><small id="logHint">(সব log শুধু তোমার PC-তেই থাকে)</small></p>
+    <div id="logs"></div>
+  </div>
+</div>
+
 <div id="confirmBox">
   <div id="confirmCard">
-    <div style="font-size:34px">⚠️</div>
+    <div style="font-size:32px">⚠️</div>
     <p id="confirmText"></p>
     <div class="row">
       <button id="yesBtn" type="button">হ্যাঁ, করো</button>
@@ -402,8 +277,7 @@ let jarvisPin = localStorage.getItem('jarvisPin') || '';
 // ---- Language toggle (বাংলা <-> English; Banglish kept in code/config) + theme ----
 // Choice is kept in localStorage for instant paint AND in config.json
 // (ui.language / ui.theme via /api/settings) so PC and phone match.
-// The salam greeting stays in Bangla in every language (Coder's call);
-// only the instruction after it is translated. Commands always work in
+// Commands always work in
 // Bangla, Banglish and English regardless of the UI language.
 const I18N = {
   bn: {
@@ -413,7 +287,6 @@ const I18N = {
     runningLan: '● চালু আছে — বাসার WiFi + PIN',
     runningLocal: '● চালু আছে — শুধু তোমার PC-তে (127.0.0.1)',
     serverDown: 'Server-এর সঙ্গে যোগাযোগ হচ্ছে না। PC-তে python jarvis.py চালু আছে কিনা দেখো।',
-    greetingRest: 'আমি তোমার PC-র ভেতরেই আছি, কোনো data বাইরে যাবে না। নিচে mic button চেপে কথা বলো, বা command লেখো। \'help\' লিখলে আমি কী কী পারি দেখাবো।',
     safetyTitle: '🛡️ প্রথমবার? ভয় নেই — NAssistant পুরোপুরি নিরাপদ',
     safetyItems: [
       'আমি শুধু <b>তোমার PC-র ভেতরেই</b> চলি। কোনো data বাইরে যায় না, কোনো account/API key লাগে না। <small>(100% local, no cloud, no telemetry.)</small>',
@@ -438,7 +311,7 @@ const I18N = {
     yes: 'হ্যাঁ, করো', no: 'না, করো না',
     sendFail: 'Server-এ পাঠানো গেল না। PC-তে NAssistant চালু আছে কিনা দেখো।',
     voiceFail: 'Voice পাঠানো গেল না। PC-তে NAssistant চালু আছে কিনা দেখো।',
-    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+    themeLight: '☀️ Light', themeDark: '🌙 Dark', menu: 'মেনু', settings: 'সেটিংস'
   },
   en: {
     title: 'NAssistant — your own PC assistant',
@@ -447,7 +320,6 @@ const I18N = {
     runningLan: '● Running — home WiFi + PIN',
     runningLocal: '● Running — only on your PC (127.0.0.1)',
     serverDown: 'Cannot reach the server. Check that python jarvis.py is running on the PC.',
-    greetingRest: 'I live inside your PC, no data leaves it. Tap the mic button and speak, or type a command. Type \'help\' to see what I can do.',
     safetyTitle: '🛡️ First time? No fear — NAssistant is fully safe',
     safetyItems: [
       'I run only <b>inside your PC</b>. No data leaves it, no account/API key needed. <small>(100% local, no cloud, no telemetry.)</small>',
@@ -472,7 +344,7 @@ const I18N = {
     yes: 'Yes, do it', no: 'No, don\'t',
     sendFail: 'Could not send to the server. Check NAssistant is running on the PC.',
     voiceFail: 'Could not send voice. Check NAssistant is running on the PC.',
-    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+    themeLight: '☀️ Light', themeDark: '🌙 Dark', menu: 'Menu', settings: 'Settings'
   },
   banglish: {
     title: 'NAssistant — tomar nijer PC assistant',
@@ -481,7 +353,6 @@ const I18N = {
     runningLan: '● Chalu ache — basar WiFi + PIN',
     runningLocal: '● Chalu ache — shudhu tomar PC-te (127.0.0.1)',
     serverDown: 'Server-er sathe jogajog hocche na. PC-te python jarvis.py chalu ache kina dekho.',
-    greetingRest: 'Ami tomar PC-r bhetorei achi, kono data baire jabe na. Niche mic button chepe kotha bolo, ba command lekho. \'help\' likhle ami ki ki pari dekhabo.',
     safetyTitle: '🛡️ Prothombar? Voy nei — NAssistant puropuri nirapod',
     safetyItems: [
       'Ami shudhu <b>tomar PC-r bhetorei</b> choli. Kono data baire jay na, kono account/API key lage na. <small>(100% local, no cloud, no telemetry.)</small>',
@@ -506,7 +377,7 @@ const I18N = {
     yes: 'Hya, koro', no: 'Na, koro na',
     sendFail: 'Server-e pathano gelo na. PC-te NAssistant chalu ache kina dekho.',
     voiceFail: 'Voice pathano gelo na. PC-te NAssistant chalu ache kina dekho.',
-    themeLight: '☀️ Light', themeDark: '🌙 Dark'
+    themeLight: '☀️ Light', themeDark: '🌙 Dark', menu: 'Menu', settings: 'Settings'
   }
 };
 let uiLang = localStorage.getItem('nassistantLanguage') || 'bn';
@@ -538,9 +409,6 @@ function applyLanguage() {
   document.getElementById('pinTitle').textContent = t('pinTitle');
   document.getElementById('pinHint').textContent = t('pinHint');
   document.getElementById('pinBtn').textContent = t('pinBtn');
-  // Salam stays in Bangla in every language; the rest follows the UI.
-  document.getElementById('greeting').textContent =
-    'NAssistant: আসসালামু আলাইকুম। ' + t('greetingRest') + '\n';
   if (!recorder || recorder.state !== 'recording') {
     micLabel.textContent = t('micIdle');
   }
@@ -552,19 +420,29 @@ function applyLanguage() {
   document.getElementById('logHint').textContent = t('logHint');
   document.getElementById('yesBtn').textContent = t('yes');
   document.getElementById('noBtn').textContent = t('no');
+  document.getElementById('menuTitle').textContent = t('menu');
+  document.getElementById('settingsTitle').textContent = t('settings');
+  document.getElementById('logsBtn').textContent = '🕘 ' + t('logTitle');
   localStorage.setItem('nassistantLanguage', uiLang);
   applyTheme();
   renderStatus();
 }
 
 function renderStatus() {
-  if (!lastStatus) { statusEl.textContent = t('starting'); return; }
-  const s = lastStatus;
-  if (s === 'pin') { statusEl.textContent = t('pinEnter'); return; }
-  if (s === 'down') { statusEl.textContent = t('serverDown'); return; }
-  statusEl.textContent = s.paused ? t('paused')
-    : (s.lan_enabled ? t('runningLan') : t('runningLocal'))
-      + (s.dry_run ? ' [dry-run]' : '');
+  // Dot only on screen; the words live in the tooltip / aria-label.
+  let state, label;
+  if (!lastStatus) { state = 'starting'; label = t('starting'); }
+  else if (lastStatus === 'pin') { state = 'pin'; label = t('pinEnter'); }
+  else if (lastStatus === 'down') { state = 'down'; label = t('serverDown'); }
+  else if (lastStatus.paused) { state = 'paused'; label = t('paused'); }
+  else {
+    state = 'running';
+    label = (lastStatus.lan_enabled ? t('runningLan') : t('runningLocal'))
+      + (lastStatus.dry_run ? ' [dry-run]' : '');
+  }
+  statusEl.className = state;
+  statusEl.title = label.replace(/^●\s*/, '');
+  statusEl.setAttribute('aria-label', statusEl.title);
 }
 
 async function saveUiSettings() {
@@ -628,7 +506,7 @@ async function apiFetch(path, options) {
   options.headers = apiHeaders(options.headers);
   const resp = await fetch(path, options);
   if (resp.status === 401 || resp.status === 429) {
-    document.getElementById('pinCard').style.display = 'block';
+    document.getElementById('pinCard').style.display = 'flex';
   }
   return resp;
 }
@@ -642,30 +520,29 @@ document.getElementById('pinForm').addEventListener('submit', async e => {
   if (ok) document.getElementById('pinCard').style.display = 'none';
 });
 
-const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','github kholo',
-  'volume baraw','volume komaw','mute koro','screenshot nao','somoy koto','note dekhao','system info dao',
-  'kaj suru koro','reminder dekhao','ram koto free','backup nao'];
+const quickCommands = ['help','vs code kholo','chrome kholo','youtube kholo','somoy koto','ram koto free'];
 const quick = document.getElementById('quick');
 quickCommands.forEach(c => {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = c;
-  b.onclick = () => sendCommand(c);
+  b.onclick = () => { closePopup('menuModal'); sendCommand(c); };
   quick.appendChild(b);
 });
 
 function addLine(who, text, level) {
   const span = document.createElement('span');
   span.className = who === 'me' ? 'me' : 'jarvis';
-  // Level tag sits inline with the label; green needs no tag at all.
-  let label = who === 'me' ? ((window.jarvisOwner || 'You') + ': ') : 'NAssistant: ';
-  if (who !== 'me' && level && level !== 'green') {
-    label = 'NAssistant [' + level + ']: ';
-  }
+  // No name labels (chatbot style): user bubble alone, assistant shows
+  // only the small N avatar + text. Yellow/red keep a subtle icon.
+  let label = '';
+  if (who !== 'me' && level === 'yellow') label = '⚠️ ';
+  if (who !== 'me' && level === 'red') label = '⛔ ';
   span.textContent = label + text + '\n';
   if (who !== 'me' && level && level !== 'green') {
     span.classList.add('lvl-' + level);
   }
   chat.appendChild(span);
+  document.body.classList.add('has-messages');
   chat.scrollTop = chat.scrollHeight;
 }
 
@@ -741,6 +618,60 @@ let recorder = null;
 let recordChunks = [];
 let recordTimer = null;
 let recordStartedAt = 0;
+// Voice-reactive mic animation: Web Audio AnalyserNode reads the mic
+// stream locally in the browser only — nothing is sent anywhere.
+// Bars + button scale follow the real voice level; CSS fallback
+// equalizer runs if the analyser is unavailable.
+let micAudioCtx = null;
+let micAnalyser = null;
+let micAnimFrame = null;
+let micLevelSmooth = 0;
+const micBars = micBtn.querySelectorAll('.eq i');
+
+function startMicAnimation(stream) {
+  stopMicAnimation();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('no Web Audio');
+    micAudioCtx = new AC();
+    if (micAudioCtx.state === 'suspended') micAudioCtx.resume();
+    const source = micAudioCtx.createMediaStreamSource(stream);
+    micAnalyser = micAudioCtx.createAnalyser();
+    micAnalyser.fftSize = 256;
+    micAnalyser.smoothingTimeConstant = 0.55;
+    source.connect(micAnalyser);
+    const freq = new Uint8Array(micAnalyser.frequencyBinCount);
+    const tick = () => {
+      if (!micAnalyser) return;
+      micAnalyser.getByteFrequencyData(freq);
+      // voice band roughly bins 2..40; average for overall level
+      let sum = 0;
+      for (let i = 2; i < 42; i++) sum += freq[i];
+      const level = Math.min(1, (sum / 40) / 150);
+      micLevelSmooth = micLevelSmooth * 0.55 + level * 0.45;
+      micBtn.style.setProperty('--level', micLevelSmooth.toFixed(3));
+      micBars.forEach((bar, idx) => {
+        const bin = 3 + idx * 7;
+        const v = Math.min(1, freq[bin] / 210);
+        bar.style.height = (5 + v * 17 + micLevelSmooth * 3).toFixed(1) + 'px';
+      });
+      micAnimFrame = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {
+    micBtn.classList.add('eq-fallback');
+  }
+}
+
+function stopMicAnimation() {
+  if (micAnimFrame) { cancelAnimationFrame(micAnimFrame); micAnimFrame = null; }
+  micAnalyser = null;
+  if (micAudioCtx) { try { micAudioCtx.close(); } catch (e) {} micAudioCtx = null; }
+  micLevelSmooth = 0;
+  micBtn.style.setProperty('--level', '0');
+  micBtn.classList.remove('eq-fallback');
+  micBars.forEach(bar => { bar.style.height = ''; });
+}
 
 function pickMimeType() {
   const candidates = ['audio/webm;codecs=opus', 'audio/webm',
@@ -770,24 +701,26 @@ async function startRecording() {
   recordChunks = [];
   recorder.ondataavailable = e => { if (e.data.size) recordChunks.push(e.data); };
   recorder.onstop = () => {
+    stopMicAnimation();
     stream.getTracks().forEach(t => t.stop());
     sendVoice(new Blob(recordChunks, {type: recorder.mimeType || mimeType || 'audio/webm'}));
   };
+  recorder.onerror = () => { stopMicAnimation(); };
   recorder.start();
   recordStartedAt = Date.now();
   document.body.classList.add('recording');
   micBtn.classList.add('recording');
-  micBtn.textContent = '⏹️';
+  startMicAnimation(stream);
   micLabel.textContent = t('micListening');
   recordTimer = setTimeout(stopRecording, 60000);  // 60s cap
 }
 
 function stopRecording() {
   if (recordTimer) { clearTimeout(recordTimer); recordTimer = null; }
+  stopMicAnimation();
   if (recorder && recorder.state !== 'inactive') recorder.stop();
   document.body.classList.remove('recording');
   micBtn.classList.remove('recording');
-  micBtn.textContent = '🎙️';
   micLabel.textContent = t('micThinking');
 }
 
@@ -828,15 +761,46 @@ document.getElementById('resumeBtn').onclick = () => sendCommand('resume');
 document.getElementById('voiceTestBtn').onclick = () => sendCommand('voice test');
 // First-run safety notice: shown once, re-openable via the Safety button.
 const safetyCard = document.getElementById('safetyCard');
-if (!localStorage.getItem('nassistantSafetySeen')) safetyCard.style.display = 'block';
+if (!localStorage.getItem('nassistantSafetySeen')) safetyCard.style.display = 'flex';
 document.getElementById('safetyOkBtn').onclick = () => {
   localStorage.setItem('nassistantSafetySeen', '1');
   safetyCard.style.display = 'none';
 };
 document.getElementById('safetyBtn').onclick = () => {
-  safetyCard.style.display = safetyCard.style.display === 'block' ? 'none' : 'block';
-  if (safetyCard.style.display === 'block') safetyCard.scrollIntoView({behavior:'smooth'});
+  closePopup('menuModal');
+  safetyCard.style.display = 'flex';
 };
+
+// ---- Popups: secondary things live here, main screen stays clean ----
+function openPopup(id) { document.getElementById(id).classList.add('open'); }
+function closePopup(id) { document.getElementById(id).classList.remove('open'); }
+document.getElementById('menuBtn').onclick = () => openPopup('menuModal');
+document.getElementById('settingsBtn').onclick = () => openPopup('settingsModal');
+document.getElementById('logsBtn').onclick = () => {
+  closePopup('menuModal'); openPopup('logsModal'); refresh();
+};
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => closePopup(btn.dataset.close);
+});
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', e => {
+    if (e.target !== modal) return;  // outside tap closes
+    if (modal.id === 'safetyCard' || modal.id === 'pinCard') {
+      modal.style.display = 'none';
+      if (modal.id === 'safetyCard') localStorage.setItem('nassistantSafetySeen', '1');
+    } else {
+      modal.classList.remove('open');
+    }
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  if (safetyCard.style.display === 'flex') {
+    safetyCard.style.display = 'none';
+    localStorage.setItem('nassistantSafetySeen', '1');
+  }
+});
 applyLanguage();
 refresh();
 setInterval(refresh, 5000);
